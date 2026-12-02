@@ -22,6 +22,7 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run lint --if-present
+      - run: node --test tests/*.test.js
 
   frontend:
     name: Frontend (Node)

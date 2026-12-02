@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const Crime = require('../models/Crime');
+const { validateCrimeFilters } = require('../middleware/publicApi');
+const mongoose = require('mongoose');
+router.use(validateCrimeFilters);
 
 // GET all crimes with filters
 router.get('/', async (req, res) => {
@@ -20,31 +23,33 @@ router.get('/', async (req, res) => {
       data: crimes
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
 // GET crime by ID
 router.get('/:id', async (req, res) => {
   try {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.status(400).json({ error: 'Invalid record ID' });
     const crime = await Crime.findById(req.params.id);
     if (!crime) {
       return res.status(404).json({ error: 'Crime record not found' });
     }
     res.json(crime);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
 // GET crimes by state
 router.get('/state/:stateName', async (req, res) => {
   try {
+    if (!req.params.stateName.trim() || req.params.stateName.length > 100) return res.status(400).json({ error: 'Invalid state' });
     const crimes = await Crime.find({ state: req.params.stateName })
       .sort({ year: -1 });
     res.json(crimes);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -54,7 +59,7 @@ router.get('/list/states', async (req, res) => {
     const states = await Crime.distinct('state');
     res.json({ states: states.sort() });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -64,19 +69,14 @@ router.get('/list/categories', async (req, res) => {
     const categories = await Crime.distinct('category');
     res.json({ categories: categories.sort() });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
-// POST new crime record
-router.post('/', async (req, res) => {
-  try {
-    const crime = new Crime(req.body);
-    const saved = await crime.save();
-    res.status(201).json(saved);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
+// The public API is read-only. Imports run through trusted CLI tooling.
+router.post('/', (req, res) => {
+  res.set('Allow', 'GET');
+  res.status(405).json({ error: 'Public writes are disabled' });
 });
 
 module.exports = router;

@@ -4,10 +4,20 @@ const cors     = require('cors');
 const mongoose = require('mongoose');
 
 
+const { allowedOrigins } = require('./middleware/publicApi');
 const app = express();
+const origins = allowedOrigins();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  next();
+});
 
-app.use(cors({ origin: '*', credentials: true, optionsSuccessStatus: 200 }));
-app.use(express.json());
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || origins.has(origin)), methods: ['GET', 'POST', 'OPTIONS'], optionsSuccessStatus: 204 }));
+app.use(express.json({ limit: '64kb' }));
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/crime-data';
 
@@ -25,8 +35,10 @@ app.get('/',       (req, res) => res.json({ message: '🇮🇳 India Crime Analy
 app.get('/health', (req, res) => res.json({ status: 'OK' }));
 
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ error: err.message });
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request too large' });
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
+  console.error('Unhandled API error');
+  res.status(500).json({ error: 'Internal server error' });
 });
 
 const PORT = process.env.PORT || 5000;
