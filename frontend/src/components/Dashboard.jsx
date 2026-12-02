@@ -24,7 +24,7 @@ const NAV_SECTIONS = [
   { id:'trends',      label:'Trends',      icon:'↗' },
   { id:'reportcard',  label:'Report Card', icon:'◎' },
   { id:'comparator',  label:'Compare',     icon:'⇄' },
-  { id:'calendar',    label:'Calendar',    icon:'▦' },
+  { id:'calendar',    label:'Annual counts',    icon:'▦' },
   { id:'correlation', label:'Literacy',    icon:'∿' },
   { id:'categories',  label:'Categories',  icon:'◉' },
   { id:'news',        label:'News',        icon:'⊗' },
@@ -125,7 +125,7 @@ export default function Dashboard() {
       case 'calendar':
         return (
           <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:20 }}>
-            <Card title="MONTHLY CRIME CALENDAR" icon="▦" badge={`FY ${filters.year}`}>
+            <Card title="ANNUAL CRIME COUNTS" icon="▦" badge={`FY ${filters.year}`}>
               <CrimeCalendar crimes={crimes} filters={filters} />
             </Card>
             <Card title="QUICK STATS" icon="◈">
