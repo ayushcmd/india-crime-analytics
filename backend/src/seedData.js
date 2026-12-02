@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
-const Crime = require('./models/Crime');
+const { DEMO_URI, assertDemoTarget, replaceDemoRecords } = require('./config/demoSeed');
 require('dotenv').config();
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/crime-data';
+const MONGODB_URI = process.env.DEMO_MONGODB_URI || DEMO_URI;
 
 // All 28 states + 2 UTs with population data
 const STATES = [
@@ -101,7 +101,7 @@ function generateData() {
         const trendMultiplier = Math.pow(category.trend, yearsFromBase)
 
         // Add some randomness (+/- 8%) for realism
-        const randomFactor = 0.92 + Math.random() * 0.16
+        const randomFactor = 1 // deterministic demo fixture
 
         const rate = category.baseRate * stateMultiplier * trendMultiplier * randomFactor
         const count = Math.round((rate / 100000) * population)
@@ -124,43 +124,23 @@ function generateData() {
 }
 
 async function seedDatabase() {
+  const data = generateData();
+  assertDemoTarget(process.env.NODE_ENV, MONGODB_URI);
+  if (!process.argv.includes('--apply')) {
+    console.log('DRY RUN: ' + data.length + ' synthetic demo records; no database connection made.');
+    console.log('To replace local demo data only: npm run seed -- --apply');
+    return;
+  }
   try {
-    console.log('🔗 Connecting to MongoDB...')
-    await mongoose.connect(MONGODB_URI)
-    console.log('✅ Connected to MongoDB')
-
-    console.log('🗑️  Clearing old data...')
-    await Crime.deleteMany({})
-    console.log('✅ Old data cleared')
-
-    console.log('⚙️  Generating crime data...')
-    const data = generateData()
-    console.log(`📦 Generated ${data.length} records`)
-
-    console.log('📥 Inserting into database...')
-    // Insert in batches of 500
-    const batchSize = 500
-    let inserted = 0
-    for (let i = 0; i < data.length; i += batchSize) {
-      const batch = data.slice(i, i + batchSize)
-      await Crime.insertMany(batch)
-      inserted += batch.length
-      console.log(`   ✓ Inserted ${inserted}/${data.length}`)
-    }
-
-    console.log('\n📊 Summary:')
-    console.log(`   States:     ${STATES.length}`)
-    console.log(`   Categories: ${CATEGORIES.length}`)
-    console.log(`   Years:      2018–2025 (${YEARS.length})`)
-    console.log(`   Total:      ${data.length} records`)
-
-    await mongoose.connection.close()
-    console.log('\n✅ Seeding complete! Restart backend and refresh dashboard.')
-    process.exit(0)
-  } catch (err) {
-    console.error('❌ Error:', err.message)
-    process.exit(1)
+    await mongoose.connect(MONGODB_URI);
+    await replaceDemoRecords(mongoose.connection.db, 'crimes', data);
+    console.log('Synthetic demo dataset replaced atomically in crime-data-demo.');
+  } finally {
+    await mongoose.disconnect();
   }
 }
-
-seedDatabase()
+if (require.main === module) seedDatabase().catch(err => {
+  console.error('Demo seed failed:', err.message);
+  process.exitCode = 1;
+});
+module.exports = { generateData, seedDatabase };
