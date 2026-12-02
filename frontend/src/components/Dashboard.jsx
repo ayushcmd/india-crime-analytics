@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import axios from 'axios'
+import React, { useState } from 'react'
+import useDashboardData from '../hooks/useDashboardData'
 import Filters from './Filters'
 import SummaryCards from './SummaryCards'
 import CrimeMap from './CrimeMap'
@@ -17,8 +17,6 @@ import HelplinePopup from './HelplinePopup'
 import IndiaMapBackground from './IndiaMapBackground'
 import HomeMap from './HomeMap'
 
-
-const API_URL = 'https://india-crime-analytics.onrender.com'
 
 const NAV_SECTIONS = [
   { id:'home',        label:'Home',        icon:'⌂' },
@@ -55,21 +53,6 @@ function Card({ id, title, icon, children, className='', badge }) {
   )
 }
 
-function LoadingSpinner() {
-  return (
-    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'100px 0', gap:20 }}>
-      <div style={{ position:'relative', width:56, height:56 }}>
-        <div style={{ position:'absolute', inset:0, border:'2px solid var(--border)', borderTopColor:'var(--accent)', borderRadius:'50%', animation:'spin 0.75s linear infinite' }} />
-        <div style={{ position:'absolute', inset:8, border:'2px solid var(--border)', borderBottomColor:'var(--cyan)', borderRadius:'50%', animation:'spin 1.2s linear infinite reverse' }} />
-      </div>
-      <div style={{ textAlign:'center' }}>
-        <p style={{ color:'var(--accent)', fontFamily:'var(--font-display)', letterSpacing:4, fontSize:16 }}></p>
-        <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1, marginTop:4 }}>Just a Second</p>
-      </div>
-    </div>
-  )
-}
-
 function QuickStats({ crimes }) {
   const states  = [...new Set(crimes.map(c => c.state))].length
   const cats    = [...new Set(crimes.map(c => c.category))].length
@@ -98,42 +81,17 @@ function QuickStats({ crimes }) {
 export default function Dashboard() {
   const [activeNav,  setActiveNav]  = useState('home')
   const [filters,    setFilters]    = useState({ year:2025, state:'all', category:'all' })
-  const [dash,       setDash]       = useState(null)
-  const [crimes,     setCrimes]     = useState([])
-  const [trends,     setTrends]     = useState([])
-  const [comparison, setComparison] = useState([])
-  const [loading,    setLoading]    = useState(true)
-  const [error,      setError]      = useState(null)
-
-  const fetchData = useCallback(async () => {
-    try {
-      setLoading(true); setError(null)
-      const p = { year:filters.year, state:filters.state!=='all'?filters.state:undefined, category:filters.category!=='all'?filters.category:undefined }
-      const [d,c,t,comp] = await Promise.all([
-        axios.get(`${API_URL}/api/analytics/dashboard`,  { params:{ year:p.year, state:p.state } }),
-        axios.get(`${API_URL}/api/crimes`,               { params:p }),
-        axios.get(`${API_URL}/api/analytics/trends`,     { params:{ state:p.state, category:p.category } }),
-        axios.get(`${API_URL}/api/analytics/comparison`, { params:{ year:p.year, category:p.category } }),
-      ])
-      setDash(d.data); setCrimes(c.data.data||[]); setTrends(t.data||[]); setComparison(comp.data||[])
-    } catch(err) {
-      console.error(err)
-      setError('Cannot reach backend. Make sure the server is running on port 5000.')
-    } finally { setLoading(false) }
-  }, [filters])
-
-  useEffect(() => { fetchData() }, [fetchData])
+  const { dash, crimes, records, trends, comparison, refreshing, failed, live, fetchedAt, retry } = useDashboardData(filters, activeNav)
+  const mapComparison = comparison.map(row => ({ ...row, state: row._id, totalCrimes: row.total }))
 
   const renderContent = () => {
-    if (loading) return <LoadingSpinner />
-
     switch (activeNav) {
       case 'home':
         return (
           <div style={{ display:'flex', flexDirection:'column', gap:24 }}>
             {dash && <SummaryCards data={dash} />}
            <Filters filters={filters} setFilters={setFilters} />
-           <HomeMap comparisonData={comparison} />
+           <HomeMap comparisonData={mapComparison} />
          </div>
         )
       
@@ -187,8 +145,12 @@ export default function Dashboard() {
 
       case 'records':
         return (
-          <Card title="ALL RECORDS" icon="⊞" badge={`${crimes.length.toLocaleString()} ENTRIES`}>
-            <DataTable data={crimes} />
+          <Card title="ALL RECORDS" icon="⊞" badge={`${records.length.toLocaleString()} ENTRIES`}>
+            {records.length > 0 ? <DataTable data={records} /> : (
+              <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:12 }}>
+                {refreshing ? 'Fetching detailed records. Analytics remain available in the other tabs.' : failed ? 'Detailed records are unavailable. Retry the connection above.' : 'No records match these filters.'}
+              </p>
+            )}
           </Card>
         )
 
@@ -201,7 +163,7 @@ export default function Dashboard() {
     <div style={{ minHeight:'100vh' }}>
 
       {/* Animated background — only on home */}
-      {activeNav === 'home' && <IndiaMapBackground comparisonData={comparison} />}
+      {activeNav === 'home' && <IndiaMapBackground comparisonData={mapComparison} />}
 
       {/* ── HEADER ── */}
       <header style={{ position:'sticky', top:0, zIndex:50, background:'rgba(245,240,235,0.96)', borderBottom:'1px solid var(--border)', backdropFilter:'blur(18px)' }}>
@@ -289,11 +251,14 @@ export default function Dashboard() {
         </div>
        
 
-        {error && (
-          <div style={{ background:'rgba(239,68,68,0.08)', border:'1px solid rgba(239,68,68,0.3)', borderRadius:'var(--radius-md)', padding:'14px 18px', color:'#fca5a5', fontFamily:'var(--font-mono)', fontSize:12 }}>
-            ⚠ {error}
-          </div>
-        )}
+        <div role="status" style={{ display:'flex', alignItems:'center', flexWrap:'wrap', gap:12, color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:11 }}>
+          <span>{live ? 'Live data fetched' : 'Saved data captured'} · {new Date(fetchedAt).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' })}</span>
+          {refreshing && <span>Refreshing in the background. The server may need a minute to wake up.</span>}
+          {failed && <>
+            <span>Could not refresh. Saved analytics remain available.</span>
+            <button onClick={retry} style={{ background:'var(--bg-card)', color:'var(--accent)', border:'1px solid var(--border)', borderRadius:4, padding:'5px 10px', cursor:'pointer', font:'inherit' }}>Retry</button>
+          </>}
+        </div>
 
         {renderContent()}
 

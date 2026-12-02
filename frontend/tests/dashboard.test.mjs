@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict'
+import { after, beforeEach, test } from 'node:test'
+import { mkdir, writeFile, unlink } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { build } from 'vite'
+import React from 'react'
+import TestRenderer, { act } from 'react-test-renderer'
+import axios from 'axios'
+import { getSnapshotData, snapshot } from '../src/data/snapshot.js'
+import { CACHE_KEY, readCache, writeCache, validators } from '../src/data/api-cache.js'
+
+// Compile the real hook with Vite so JSON imports and import.meta.env match the app.
+const bundle = await build({
+  configFile: false, logLevel: 'silent',
+  build: { write: false, minify: false,
+    lib: { entry: 'src/hooks/useDashboardData.js', formats: ['es'] },
+    rollupOptions: { external: ['react', 'axios'] },
+  },
+})
+const cacheDir = new URL('../node_modules/.cache/', import.meta.url)
+await mkdir(cacheDir, { recursive: true })
+const moduleUrl = new URL(`dashboard-hook-${randomUUID()}.mjs`, cacheDir)
+await writeFile(moduleUrl, (Array.isArray(bundle) ? bundle[0] : bundle).output.find(item => item.type === 'chunk').code)
+const { default: useDashboardData } = await import(moduleUrl.href)
+after(() => unlink(moduleUrl))
+
+let stored, requests, result, renderer
+const defaults = { year: 2025, state: 'all', category: 'all' }
+const originalAdapter = axios.defaults.adapter
+beforeEach(() => {
+  stored = new Map()
+  globalThis.localStorage = {
+    getItem: key => stored.get(key) ?? null,
+    setItem: (key, value) => stored.set(key, value),
+  }
+  requests = []
+  axios.defaults.adapter = config => new Promise((resolve, reject) => requests.push({
+    config, reject, resolve: data => resolve({ data, status: 200, statusText: 'OK', headers: {}, config }),
+  }))
+})
+after(() => { axios.defaults.adapter = originalAdapter; delete globalThis.localStorage })
+
+function Harness({ filters = defaults, nav = 'home' }) {
+  result = useDashboardData(filters, nav)
+  return React.createElement('span', null, result.dash.totalCrimes)
+}
+function mount(props = {}) {
+  act(() => { renderer = TestRenderer.create(React.createElement(Harness, props)) })
+}
+function unmount() { act(() => renderer.unmount()) }
+const requestFor = name => requests.find(request => request.config.url.endsWith(`/api/analytics/${name}`))
+
+test('snapshot supports every covered year and filtered analytics with API-compatible shapes', () => {
+  for (const year of [...new Set(snapshot.rows.map(row => row[1]))]) {
+    const data = getSnapshotData({ ...defaults, year })
+    for (const name of Object.keys(validators)) assert.ok(validators[name](data[name]), name)
+    assert.equal(data.dashboard.totalCrimes, data.crimes.reduce((sum, row) => sum + row.count, 0))
+    assert.equal(data.dashboard.totalCrimes, data.comparison.reduce((sum, row) => sum + row.total, 0))
+    assert.equal(data.dashboard.totalCrimes, data.trends.filter(row => row._id.year === year).reduce((sum, row) => sum + row.total, 0))
+  }
+  const data = getSnapshotData({ year: 2025, state: snapshot.states[0], category: snapshot.categories[0] })
+  assert.ok(data.crimes.length)
+  assert.ok(data.crimes.every(row => row.state === snapshot.states[0] && row.category === snapshot.categories[0]))
+  assert.ok(data.trends.every(row => row._id.category === snapshot.categories[0]))
+  assert.ok(getSnapshotData({ ...defaults, year: 1900 }).crimes.length === 0)
+})
+
+test('first render shows snapshot immediately while requests are pending; records are deferred', () => {
+  mount()
+  assert.ok(result.dash.totalCrimes > 0)
+  assert.ok(result.comparison.length)
+  assert.equal(result.refreshing, true)
+  assert.equal(requests.length, 3)
+  assert.ok(requests.every(request => request.config.timeout === 65000))
+  assert.deepEqual(result.records, [])
+  unmount()
+})
+
+test('successful sections update independently and are reused on returning visits', async () => {
+  mount()
+  const live = { totalCrimes: 123456, topState: 'Delhi', topCategory: 'Theft' }
+  await act(async () => requestFor('dashboard').resolve(live))
+  assert.equal(result.dash.totalCrimes, live.totalCrimes)
+  assert.equal(result.refreshing, true) // comparison is still pending
+  act(() => result.retry())
+  assert.equal(result.dash.totalCrimes, live.totalCrimes)
+  unmount()
+  mount()
+  assert.equal(result.dash.totalCrimes, live.totalCrimes)
+  assert.ok(result.comparison.length)
+  unmount()
+})
+
+test('failed refresh keeps saved analytics and retry starts new requests', async () => {
+  mount()
+  const saved = result.dash.totalCrimes
+  await act(async () => { for (const request of requests) request.reject(new Error('timeout')) })
+  assert.equal(result.dash.totalCrimes, saved)
+  assert.equal(result.failed, true)
+  assert.equal(result.refreshing, false)
+  act(() => result.retry())
+  assert.equal(requests.length, 6)
+  assert.equal(result.refreshing, true)
+  unmount()
+})
+
+test('changing filters aborts old requests and ignores late responses', async () => {
+  mount()
+  const oldRequest = requestFor('dashboard')
+  const filters = { ...defaults, year: 2024, state: snapshot.states[0] }
+  act(() => renderer.update(React.createElement(Harness, { filters })))
+  assert.equal(oldRequest.config.signal.aborted, true)
+  assert.equal(result.dash.totalCrimes, getSnapshotData(filters).dashboard.totalCrimes)
+  await act(async () => oldRequest.resolve({ totalCrimes: -99, topState: 'wrong', topCategory: 'wrong' }))
+  assert.equal(result.dash.totalCrimes, getSnapshotData(filters).dashboard.totalCrimes)
+  unmount()
+})
+
+test('Records fetches detail on demand and never labels snapshot rows as raw records', async () => {
+  mount({ nav: 'records' })
+  const request = requests.find(request => request.config.url.endsWith('/api/crimes'))
+  assert.ok(request)
+  assert.deepEqual(result.records, [])
+  const records = [{ state: 'Delhi', year: 2025, category: 'Theft', count: 20, crimeRate: 2, population: 1000000, _id: 'real-record' }]
+  await act(async () => request.resolve({ data: records }))
+  assert.deepEqual(result.records, records)
+  unmount()
+})
+
+test('malformed API data cannot replace valid fallback', async () => {
+  mount()
+  const saved = result.dash.totalCrimes
+  await act(async () => requestFor('dashboard').resolve('<html>Server waking up</html>'))
+  assert.equal(result.dash.totalCrimes, saved)
+  assert.equal(result.failed, true)
+  unmount()
+})
+
+test('corrupt, outdated, and unavailable browser storage do not block fallback', () => {
+  stored.set(CACHE_KEY, 'invalid json')
+  assert.equal(readCache('x', validators.dashboard), null)
+  const entry = { data: { totalCrimes: 5, topCategory: 'Theft', topState: 'Delhi' }, fetchedAt: '2020-01-01T00:00:00.000Z' }
+  writeCache('x', entry)
+  assert.equal(readCache('x', validators.dashboard, snapshot.capturedAt), null)
+  localStorage.getItem = () => { throw new Error('Storage blocked') }
+  localStorage.setItem = () => { throw new Error('Storage blocked') }
+  mount()
+  assert.ok(result.dash.totalCrimes > 0)
+  unmount()
+  assert.doesNotThrow(() => writeCache('x', entry))
+})
+
+test('browser response cache is bounded', () => {
+  for (let i = 0; i < 60; i++) writeCache(`key-${i}`, { data: [], fetchedAt: new Date(Date.now() + i).toISOString() })
+  const cache = JSON.parse(stored.get(CACHE_KEY))
+  assert.equal(Object.keys(cache).length, 40)
+  assert.ok(cache['key-59'])
+  assert.equal(cache['key-0'], undefined)
+})
