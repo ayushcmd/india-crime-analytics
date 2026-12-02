@@ -1,6 +1,6 @@
 # India Crime Analytics
 
-A crime intelligence platform built on NCRB data — turning government statistics into clear, interactive insights across all Indian states from 2018 to 2025.
+An experimental crime analytics dashboard for India. **Current dataset provenance is unverified; do not use these figures as official crime statistics.**
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel_(Frontend)%20%2B%20Render_(Backend)-000000?style=flat-square&logo=vercel&logoColor=white)](https://india-crime-analytics.vercel.app)
 [![GitHub](https://img.shields.io/badge/GitHub-ayushcmd-181717?style=flat-square&logo=github)](https://github.com/ayushcmd/india-crime-analytics)
@@ -18,14 +18,14 @@ A crime intelligence platform built on NCRB data — turning government statisti
 
 ## Overview
 
-**755,580+** crimes tracked across **28 states + UTs** over **7 years**. Built for researchers, journalists, and policymakers who need more than raw numbers.
+A prototype for exploring crime analytics and visualizations. Current sample and API data are not yet independently reconciled with official source tables. Not suitable for research, reporting or policy decisions until that verification is complete.
 
 ---
 
 ## Features
 
 ### Interactive Home Map
-An SVG map of India where every state is color-coded by crime risk level — green for safe, cyan for moderate, orange for concerning, red for high risk. Hover over any state to see its crime count and risk label. Powered by real NCRB data with animated blinking indicators.
+An SVG map of India where every state is color-coded by crime risk level — green for safe, cyan for moderate, orange for concerning, red for high risk. Hover over any state to see its crime count and risk label. Uses the current unverified dataset and illustrative risk indicators; these are not validated safety measures.
 
 ### 11 Analytics Modules
 
@@ -36,7 +36,7 @@ An SVG map of India where every state is color-coded by crime risk level — gre
 | Trends | Year-over-year crime trends across categories |
 | Report Card | Safety grades for every state |
 | Compare | Side-by-side state comparison |
-| Calendar | Monthly crime pattern analysis |
+| Calendar | Prototype calendar; no verified monthly observations available |
 | Literacy | Crime rate vs literacy rate correlation |
 | Categories | Filter and explore by crime type |
 | News | Curated crime news feed |
@@ -77,7 +77,7 @@ india-crime-analytics/
 ├── backend/
 │   ├── routes/             # API endpoints
 │   └── models/             # MongoDB schemas
-├── data-processing/        # Python NCRB data pipeline
+├── data-processing/        # Prototype Python data processing
 └── README.md
 ```
 
@@ -85,12 +85,12 @@ india-crime-analytics/
 
 ## Data Source
 
-All data sourced from the **National Crime Records Bureau (NCRB)**, Ministry of Home Affairs, Government of India.
+The repository contains synthetic seed records, a sample Python scraper, and a dashboard snapshot captured from the public API. Capture from an API does not establish original provenance. Current production database contents have not been independently verified.
 
-- Coverage: 2018–2025
-- Scope: All states and union territories
-- Categories: Theft, murder, assault, rape, kidnapping, cybercrime, and more
-- [ncrb.gov.in](https://ncrb.gov.in)
+- The displayed 2018–2025 range is prototype coverage, not confirmed NCRB coverage.
+- No unverified record should be presented as an official statistic.
+- Intended official sources: [NCRB](https://www.ncrb.gov.in/) and [Government open data NCRB catalogue](https://data.gov.in/ministrydepartment/National%20Crime%20Records%20Bureau%20%28NCRB%29).
+- See [data verification plan](data-processing/PROVENANCE.md). The actual data replacement is tracked in issue #4.
 
 ---
 
