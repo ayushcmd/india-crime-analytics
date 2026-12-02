@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import axios from 'axios'
-
-const API_URL = 'https://india-crime-analytics.onrender.com'
+import { snapshot } from '../data/snapshot'
+import { API_URL } from '../data/api'
 
 const selectStyle = {
   width:        '100%',
@@ -29,24 +29,22 @@ const labelStyle = {
 }
 
 export default function Filters({ filters, setFilters }) {
-  const [states,     setStates]     = useState([])
-  const [categories, setCategories] = useState([])
-
+  const [options, setOptions] = useState({ states: snapshot.states, categories: snapshot.categories })
   useEffect(() => {
-    const load = async () => {
-      try {
-        const [sRes, cRes] = await Promise.all([
-          axios.get(`${API_URL}/api/crimes/list/states`),
-          axios.get(`${API_URL}/api/crimes/list/categories`),
-        ])
-        setStates(['all', ...(sRes.data.states || [])])
-        setCategories(['all', ...(cRes.data.categories || [])])
-      } catch (err) {
-        console.error('Filters load error:', err)
-      }
+    const controller = new AbortController()
+    for (const name of ['states', 'categories']) {
+      axios.get(`${API_URL}/api/crimes/list/${name}`, { signal: controller.signal, timeout: 65000 })
+        .then(({ data }) => {
+          if (!controller.signal.aborted && Array.isArray(data[name]) && data[name].every(value => typeof value === 'string')) {
+            setOptions(previous => ({ ...previous, [name]: data[name] }))
+          }
+        })
+        .catch(() => { /* Bundled options stay usable while the API is unavailable. */ })
     }
-    load()
+    return () => controller.abort()
   }, [])
+  const states = ['all', ...options.states]
+  const categories = ['all', ...options.categories]
 
   const years = Array.from({ length: 8 }, (_, i) => 2018 + i)
 

@@ -1,0 +1,68 @@
+import { useEffect, useMemo, useState } from 'react'
+import axios from 'axios'
+import { getSnapshotData, snapshot } from '../data/snapshot'
+import { readCache, writeCache, validators } from '../data/api-cache'
+import { API_URL } from '../data/api'
+
+function useResource(resource, params, fallback, enabled, retry) {
+  const key = JSON.stringify([API_URL, resource, params])
+  const initial = useMemo(() => readCache(key, validators[resource], snapshot.capturedAt), [key, resource])
+  const [response, setResponse] = useState(null)
+  const current = response?.key === key ? response : null
+  const entry = current?.entry || initial
+
+  useEffect(() => {
+    if (!enabled) return
+    const controller = new AbortController()
+    setResponse(previous => ({ key, entry: previous?.key === key ? previous.entry : initial, status: 'refreshing' }))
+    const path = resource === 'crimes' ? '/api/crimes' : `/api/analytics/${resource}`
+    axios.get(`${API_URL}${path}`, { params, signal: controller.signal, timeout: 65000 })
+      .then(result => {
+        const data = resource === 'crimes' ? result.data.data : result.data
+        if (!validators[resource](data)) throw new Error('Unexpected API response')
+        if (controller.signal.aborted) return
+        const entry = { data, fetchedAt: new Date().toISOString() }
+        writeCache(key, entry)
+        setResponse({ key, entry, status: 'live' })
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setResponse(previous => ({ ...previous, key, status: 'error' }))
+      })
+    return () => controller.abort()
+    // key contains all request parameters; fallback changes never restart a request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, enabled, retry])
+
+  return {
+    data: entry ? entry.data : fallback,
+    fetchedAt: entry?.fetchedAt || snapshot.capturedAt,
+    status: enabled ? current?.status || 'refreshing' : 'saved',
+    source: current?.status === 'live' ? 'live' : entry ? 'cache' : 'snapshot',
+  }
+}
+
+export default function useDashboardData(filters, activeNav) {
+  const [retry, setRetry] = useState(0)
+  const fallback = useMemo(() => getSnapshotData(filters), [filters])
+  const year = filters.year
+  const state = filters.state === 'all' ? undefined : filters.state
+  const category = filters.category === 'all' ? undefined : filters.category
+  const needsCrimes = ['calendar', 'comparator', 'categories', 'records'].includes(activeNav)
+  const dashboard = useResource('dashboard', { year, state }, fallback.dashboard, true, retry)
+  const comparison = useResource('comparison', { year, category }, fallback.comparison, true, retry)
+  const trends = useResource('trends', { state, category }, fallback.trends, true, retry)
+  const crimes = useResource('crimes', { year, state, category }, fallback.crimes, needsCrimes, retry)
+  const visible = activeNav === 'home' || activeNav === 'overview' ? [dashboard, comparison]
+    : activeNav === 'trends' ? [trends] : needsCrimes ? [crimes] : [comparison]
+  return {
+    dash: dashboard.data, comparison: comparison.data, trends: trends.data,
+    crimes: crimes.data,
+    // Snapshot analytics omit record metadata; never present them as raw database records.
+    records: crimes.source === 'snapshot' ? [] : crimes.data,
+    refreshing: visible.some(item => item.status === 'refreshing'),
+    failed: visible.some(item => item.status === 'error'),
+    live: visible.every(item => item.status === 'live'),
+    fetchedAt: visible.map(item => item.fetchedAt).sort()[0],
+    retry: () => setRetry(value => value + 1),
+  }
+}
