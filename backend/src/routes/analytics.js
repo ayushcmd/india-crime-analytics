@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const Crime = require('../models/Crime');
+const { validateCrimeFilters } = require('../middleware/publicApi');
+router.use(validateCrimeFilters);
 
 // GET dashboard statistics
 router.get('/dashboard', async (req, res) => {
@@ -39,7 +41,7 @@ router.get('/dashboard', async (req, res) => {
       topState: topState[0]?._id || 'N/A'
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -63,7 +65,7 @@ router.get('/trends', async (req, res) => {
     
     res.json(trends);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -88,7 +90,7 @@ router.get('/comparison', async (req, res) => {
     
     res.json(comparison);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
