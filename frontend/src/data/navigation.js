@@ -1,5 +1,5 @@
 export const navigation = [
- ['home','Official overview','आधिकारिक अवलोकन','⌂'],['experimental','Experimental overview','प्रायोगिक अवलोकन','◇'],['heatmap','States & UTs','राज्य और केंद्र शासित प्रदेश','◉'],
+ ['home','Official overview','आधिकारिक अवलोकन','⌂'],['official-map','Published geography','प्रकाशित भूगोल','◉'],['experimental','Experimental overview','प्रायोगिक अवलोकन','◇'],['heatmap','States & UTs','राज्य और केंद्र शासित प्रदेश','◉'],
  ['trends','Trends','रुझान','↗'],['reportcard','Indicators','संकेतक','◎'],
  ['comparator','Compare','तुलना','⇄'],['calendar','Annual counts','वार्षिक आँकड़े','▦'],
  ['correlation','Literacy','साक्षरता','∿'],['categories','Categories','श्रेणियाँ','◈'],
