@@ -17,6 +17,6 @@
     "express": "5.3.0",
     "groq-sdk": "^0.37.0",
     "mongoose": "^8.0.0",
-    "nodemon": "^3.0.1"
+    "nodemon": "^3.1.14"
   }
 }
