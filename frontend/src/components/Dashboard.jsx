@@ -96,7 +96,7 @@ export default function Dashboard() {
         return (
           <div style={{ display:'flex', flexDirection:'column', gap:24 }}>
             {dash && <SummaryCards data={dash} />}
-           <HomeMap comparisonData={mapComparison} />
+           <HomeMap comparisonData={mapComparison} year={filters.year} />
          </div>
         )
       

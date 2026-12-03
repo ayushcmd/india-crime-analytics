@@ -3,8 +3,7 @@ import {validateBoundaries,projectBoundaries,joinStateCounts} from '../data/boun
 export default function HomeMap({comparisonData=[],year}){
  const [boundary,setBoundary]=useState(null),[error,setError]=useState(''),[parent,setParent]=useState('all')
  const request=useRef(0)
- // Older dashboard calls do not pass year: use the explicit URL filter instead.
- const selectedYear=year??Number(new URLSearchParams(window.location.search).get('year'))
+ const selectedYear=year
  async function load(file){
   const token=++request.current
   setBoundary(null);setError('');setParent('all')
