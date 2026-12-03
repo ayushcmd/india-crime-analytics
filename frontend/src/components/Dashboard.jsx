@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {navigation,parseView,viewSearch} from '../data/navigation.js'
+import {usesExperimentalData} from '../data/referenceViews.js'
 import ResearchWorkspace from './ResearchWorkspace'
 import OfficialOverview from './OfficialOverview'
 import CyberExplorer from './CyberExplorer'
@@ -76,7 +77,7 @@ export default function Dashboard() {
   const [activeNav,setActiveNav]=useState(()=>parseView(window.location.search))
   const [collapsed,setCollapsed]=useState(true)
   const [language,setLanguage]=useState(()=>{try{return localStorage.getItem('intel-language')==='hi'?'hi':'en'}catch{return 'en'}})
-  useEffect(()=>{try{localStorage.setItem('intel-language',language)}catch{}},[language])
+  useEffect(()=>{document.documentElement.lang=language;try{localStorage.setItem('intel-language',language)}catch{}},[language])
   const t=(en,hi)=>language==='hi'?hi:en
   const [filters,setFilters]=useState(()=>filtersFromSearch(window.location.search))
   useEffect(()=>{
@@ -146,9 +147,9 @@ export default function Dashboard() {
         return <Card title="CATEGORY BREAKDOWN" icon="◉"><CategoryDistribution data={crimes} /></Card>
 
       case 'cyber':
-        return <Card title="CYBERCRIME EXPLORER" icon="⌘"><CyberExplorer filters={filters} /></Card>
+        return <Card title="CYBERCRIME EXPLORER" icon="⌘"><CyberExplorer language={language} /></Card>
       case 'research':
-        return <Card title="RESEARCH WORKSPACE" icon="◇"><ResearchWorkspace filters={filters} /></Card>
+        return <Card title="RESEARCH WORKSPACE" icon="◇"><ResearchWorkspace /></Card>
       case 'news':
         return <Card title="OFFICIAL NEWS SOURCES" icon="⊗"><NewsFeed filters={filters} /></Card>
 
@@ -169,6 +170,7 @@ export default function Dashboard() {
     }
   }
 
+  const experimental=usesExperimentalData(activeNav)
   const selected=navigation.find(n=>n.id===activeNav)||navigation[0]
   return (
     <div className="intel-shell">
@@ -182,12 +184,12 @@ export default function Dashboard() {
         <nav id="intel-navigation" className="intel-nav" aria-label="Dashboard sections" data-collapsed={collapsed}>
           {navigation.map(n=><button key={n.id} aria-current={activeNav===n.id?'page':undefined} onClick={()=>{setActiveNav(n.id);setCollapsed(true)}}><span aria-hidden="true">{n.icon}</span>{n[language]}</button>)}
         </nav>
-        <small>{t('Experimental data • v3','प्रायोगिक डेटा • v3')}</small>
+        <small>{t('Published references + experimental analytics','प्रकाशित संदर्भ और प्रायोगिक विश्लेषण')}</small>
         {language==='hi'&&<small>नेविगेशन का हिन्दी अनुवाद उपलब्ध है; कुछ चार्ट अंग्रेज़ी में हैं।</small>}
       </aside>
       <main id="main-content" className="intel-main" tabIndex={-1}>
-        <header><p style={{color:'var(--text-muted)',fontSize:13}}>INDIA / {activeNav==='home'?'PUBLISHED REFERENCE':'ANALYTICS / '+filters.year}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
-        {activeNav!=='home'&&<>
+        <header><p style={{color:'var(--text-muted)',fontSize:13}}>INDIA / {experimental?'ANALYTICS / '+filters.year:'REFERENCE / RESEARCH'}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
+        {experimental&&<>
         <div role="status" className="intel-status">
           <span>{live?'Live response':'Saved data'} · {new Date(fetchedAt).toLocaleString('en-IN')}</span>
           {refreshing&&<span>Refreshing…</span>}
@@ -199,9 +201,9 @@ export default function Dashboard() {
         {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
         <OfflineStatus/>
         {renderContent()}
-        <footer className="intel-footer">India Crime Intelligence · Experimental data · v3</footer>
+        <footer className="intel-footer">India Crime Intelligence · {experimental?t('Experimental data','प्रायोगिक डेटा'):t('Published references and research','प्रकाशित संदर्भ और शोध')} · v3</footer>
       </main>
-      {activeNav!=='home'&&<AIChatBot filters={filters} dash={dash}/>}
+      {experimental&&<AIChatBot filters={filters} dash={dash}/>}
       <HelplinePopup/>
     </div>
   )

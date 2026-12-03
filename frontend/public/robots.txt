@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://india-crime-analytics.vercel.app/sitemap.xml
