@@ -1,0 +1,39 @@
+name: Frontend migration candidate
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.event.pull_request.head.ref == 'chore/frontend-major-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Resolve major versions together without forced peer dependencies
+        run: |
+          npm pkg delete devDependencies.react-test-renderer
+          npm pkg set dependencies.react=19 dependencies.react-dom=19 dependencies.recharts=3 dependencies.react-is=19 devDependencies.vite=8 devDependencies.@vitejs/plugin-react=6 devDependencies.jsdom=29
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("package.json")),l=JSON.parse(fs.readFileSync("package-lock.json"));for(const group of ["dependencies","devDependencies"])for(const key of Object.keys(p[group]))if(["react","react-dom","react-is","recharts","vite","@vitejs/plugin-react","jsdom"].includes(key))p[group][key]=l.packages["node_modules/"+key].version;fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node -e 'const fs=require("node:fs");for(const file of ["package.json","package-lock.json"]){const bytes=fs.readFileSync(file),b=bytes.toString("base64");console.log("FILE_SHA "+file+" "+require("node:crypto").createHash("sha256").update(bytes).digest("hex"));for(let i=0;i<b.length;i+=3000)console.log("FILE_CHUNK "+file+" "+String(i/3000).padStart(5,"0")+" "+b.slice(i,i+3000));}'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Install isolated browser runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-runner" --no-audit --no-fund --save-exact playwright@1.65.2
+          "$RUNNER_TEMP/browser-runner/node_modules/.bin/playwright" install --with-deps chromium
+      - run: NODE_PATH="$RUNNER_TEMP/browser-runner/node_modules" node --test browser/smoke.cjs

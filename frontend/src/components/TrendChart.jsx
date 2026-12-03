@@ -35,13 +35,13 @@ export default function TrendChart({ data }) {
   const { chartData, categories } = useMemo(() => {
     if (!data?.length) return { chartData: [], categories: [] }
 
-    const byYear = {}
+    const byYear = Object.create(null)
     const cats   = new Set()
 
     data.forEach(({ _id, total }) => {
       const { year, category } = _id
-      if (!byYear[year]) byYear[year] = { year }
-      byYear[year][category] = total
+      if (!byYear[year]) byYear[year] = { year, counts:Object.create(null) }
+      byYear[year].counts[category] = total
       cats.add(category)
     })
 
@@ -82,8 +82,9 @@ export default function TrendChart({ data }) {
         {categories.map((cat, i) => (
           <Line
             key={cat}
-            type="monotone"
-            dataKey={cat}
+            type="linear"
+            name={cat}
+            dataKey={row=>row.counts[cat] ?? null}
             stroke={PALETTE[i % PALETTE.length]}
             strokeWidth={2}
             dot={{ r: 3, fill: PALETTE[i % PALETTE.length], strokeWidth: 0 }}
