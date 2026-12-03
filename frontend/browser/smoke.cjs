@@ -42,11 +42,12 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('Navigation language',{exact:true}).selectOption('hi');
-  assert.equal(await page.locator('html').getAttribute('lang'),'hi');
+  await page.waitForFunction(()=>document.documentElement.lang==='hi');
   assert.equal(await page.getByLabel('क्षेत्र',{exact:true}).inputValue(),'Bihar');
-  await page.getByText('बिहार',{exact:true}).first().waitFor();
+  await page.locator('main article').getByText('बिहार',{exact:true}).waitFor();
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('नेविगेशन की भाषा',{exact:true}).selectOption('en');
+  await page.waitForFunction(()=>document.documentElement.lang==='en');
   assert.equal(await page.getByLabel('Jurisdiction',{exact:true}).inputValue(),'Bihar');
   await page.getByLabel('Reporting year',{exact:true}).selectOption('2023');
   await page.getByText('2,31,627',{exact:true}).first().waitFor();
