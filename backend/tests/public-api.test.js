@@ -31,3 +31,15 @@ test('CORS is allowlisted', () => {
   assert.ok(!allowedOrigins('').has('https://unknown.example'));
   assert.deepEqual([...allowedOrigins('https://example.com, https://other.example')], ['https://example.com','https://other.example']);
 });
+
+test('flat HTTP parser rejects duplicate and nested filters before database access',async()=>{
+ const app=express();app.set('query parser','simple');app.use('/api/crimes',crimes);
+ const server=app.listen(0,'127.0.0.1');
+ try{
+  await new Promise(resolve=>server.once('listening',resolve));
+  const url='http://127.0.0.1:'+server.address().port+'/api/crimes';
+  for(const query of ['year=2023&year=2024','state%5B%24ne%5D=all','page=1&limit=501','year=abcd']){
+   const r=await fetch(url+'?'+query);assert.equal(r.status,400,query);
+  }
+ }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+});
