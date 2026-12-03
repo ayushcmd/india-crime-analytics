@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "India Crime Intelligence",
+  "short_name": "Crime Intel",
+  "description": "Research dashboard with source-backed references and clearly labeled experimental data.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f0eb",
+  "theme_color": "#1a1208",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

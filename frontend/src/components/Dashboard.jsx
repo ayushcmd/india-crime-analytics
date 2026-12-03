@@ -4,6 +4,7 @@ import ResearchWorkspace from './ResearchWorkspace'
 import CyberExplorer from './CyberExplorer'
 import DataExport from './DataExport'
 import './intelligence.css'
+import OfflineStatus from './OfflineStatus'
 import {filtersFromSearch,filterSearch} from '../data/filterState.js'
 import useDashboardData from '../hooks/useDashboardData'
 import Filters from './Filters'
@@ -191,6 +192,7 @@ export default function Dashboard() {
         <aside className="intel-warning"><strong>{t('Data verification pending','डेटा सत्यापन बाकी है')}</strong><p>{t('Figures may include synthetic or unverified records. Do not use them as official NCRB statistics or safety assessments.','आँकड़े कृत्रिम या असत्यापित हो सकते हैं। इन्हें आधिकारिक अपराध आँकड़े या सुरक्षा का आकलन न मानें।')}</p></aside>
         <Filters filters={filters} setFilters={setFilters}/>
         {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
+        <OfflineStatus/>
         {renderContent()}
         <footer className="intel-footer">India Crime Intelligence · Experimental data · v3</footer>
       </main>

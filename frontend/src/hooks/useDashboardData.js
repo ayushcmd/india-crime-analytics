@@ -51,15 +51,22 @@ function useResource(resource, params, fallback, enabled, retry) {
 
 export default function useDashboardData(filters, activeNav) {
   const [retry, setRetry] = useState(0)
+  const [online,setOnline]=useState(()=>typeof navigator==='undefined'||navigator.onLine!==false)
+  useEffect(()=>{
+    if(typeof window==='undefined')return
+    const status=()=>setOnline(navigator.onLine!==false)
+    window.addEventListener('online',status);window.addEventListener('offline',status)
+    return()=>{window.removeEventListener('online',status);window.removeEventListener('offline',status)}
+  },[])
   const fallback = useMemo(() => getSnapshotData(filters), [filters])
   const year = filters.year
   const state = filters.state === 'all' ? undefined : filters.state
   const category = filters.category === 'all' ? undefined : filters.category
   const needsCrimes = ['calendar', 'comparator', 'categories', 'records'].includes(activeNav)
-  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, true, retry)
-  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, true, retry)
-  const trends = useResource('trends', { state, category }, fallback.trends, true, retry)
-  const crimes = useResource('crimes', { year, state, category }, fallback.crimes, needsCrimes, retry)
+  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, online, retry)
+  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, online, retry)
+  const trends = useResource('trends', { state, category }, fallback.trends, online, retry)
+  const crimes = useResource('crimes', { year, state, category }, fallback.crimes, online&&needsCrimes, retry)
   const visible = activeNav === 'home' ? [dashboard, comparison]
     : activeNav === 'overview' ? [dashboard, comparison, trends]
     : activeNav === 'trends' ? [trends] : needsCrimes ? [crimes] : [comparison]
@@ -70,7 +77,7 @@ export default function useDashboardData(filters, activeNav) {
     records: crimes.source === 'snapshot' ? [] : crimes.data,
     refreshing: visible.some(item => item.status === 'refreshing'),
     failed: visible.some(item => item.status === 'error'),
-    live: visible.every(item => item.status === 'live'),
+    live: online && visible.every(item => item.status === 'live'),
     fetchedAt: visible.map(item => item.fetchedAt).sort()[0],
     retry: () => setRetry(value => value + 1),
   }
