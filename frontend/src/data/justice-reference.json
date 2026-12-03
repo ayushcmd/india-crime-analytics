@@ -1,0 +1,34 @@
+{
+  "source": {
+    "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2290065&lang=2&reg=48",
+    "publisher": "Ministry of Social Justice & Empowerment / PIB",
+    "published": "2026-07-27",
+    "reference": "Parliamentary reply citing NCRB Crime in India",
+    "scope": "All India, SC/ST (Prevention of Atrocities) Act",
+    "unit": "published conviction rate (%)",
+    "denominator": "Published rate as reported; underlying cases tried/disposed denominator not included in this reference. Not recalculated."
+  },
+  "years": [
+    2022,
+    2023,
+    2024
+  ],
+  "series": [
+    {
+      "label": "Cases relating to Scheduled Castes",
+      "rates": [
+        34.1,
+        32.4,
+        33.9
+      ]
+    },
+    {
+      "label": "Cases relating to Scheduled Tribes",
+      "rates": [
+        28.1,
+        24.6,
+        33.2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "source": {
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287039&lang=1&reg=48",
+    "publisher": "Ministry of Home Affairs / PIB",
+    "published": "2026-07-21",
+    "reference": "NCRB Crime in India, Annexures I and II",
+    "measure": "Registered cybercrime cases involving communication devices as medium or target",
+    "unit": "cases"
+  },
+  "years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "national": [
+    50035,
+    52974,
+    65893,
+    86420,
+    101928
+  ],
+  "stateTotals": [
+    49708,
+    52430,
+    64907,
+    85603,
+    101118
+  ],
+  "utTotals": [
+    327,
+    544,
+    986,
+    817,
+    810
+  ],
+  "states": [
+    {
+      "name": "Andhra Pradesh",
+      "counts": [
+        1899,
+        1875,
+        2341,
+        2341,
+        2528
+      ]
+    },
+    {
+      "name": "Arunachal Pradesh",
+      "counts": [
+        30,
+        47,
+        14,
+        24,
+        78
+      ]
+    },
+    {
+      "name": "Assam",
+      "counts": [
+        3530,
+        4846,
+        1733,
+        909,
+        408
+      ]
+    },
+    {
+      "name": "Bihar",
+      "counts": [
+        1512,
+        1413,
+        1621,
+        4450,
+        6380
+      ]
+    },
+    {
+      "name": "Chhattisgarh",
+      "counts": [
+        297,
+        352,
+        439,
+        473,
+        660
+      ]
+    },
+    {
+      "name": "Goa",
+      "counts": [
+        40,
+        36,
+        90,
+        86,
+        77
+      ]
+    },
+    {
+      "name": "Gujarat",
+      "counts": [
+        1283,
+        1536,
+        1417,
+        1995,
+        1592
+      ]
+    },
+    {
+      "name": "Haryana",
+      "counts": [
+        656,
+        622,
+        681,
+        751,
+        1815
+      ]
+    },
+    {
+      "name": "Himachal Pradesh",
+      "counts": [
+        98,
+        70,
+        77,
+        127,
+        148
+      ]
+    },
+    {
+      "name": "Jharkhand",
+      "counts": [
+        1204,
+        953,
+        967,
+        1079,
+        1423
+      ]
+    },
+    {
+      "name": "Karnataka",
+      "counts": [
+        10741,
+        8136,
+        12556,
+        21889,
+        21993
+      ]
+    },
+    {
+      "name": "Kerala",
+      "counts": [
+        426,
+        626,
+        773,
+        3295,
+        2962
+      ]
+    },
+    {
+      "name": "Madhya Pradesh",
+      "counts": [
+        699,
+        589,
+        826,
+        685,
+        1081
+      ]
+    },
+    {
+      "name": "Maharashtra",
+      "counts": [
+        5496,
+        5562,
+        8249,
+        8103,
+        9922
+      ]
+    },
+    {
+      "name": "Manipur",
+      "counts": [
+        79,
+        67,
+        18,
+        3,
+        5
+      ]
+    },
+    {
+      "name": "Meghalaya",
+      "counts": [
+        142,
+        107,
+        75,
+        64,
+        97
+      ]
+    },
+    {
+      "name": "Mizoram",
+      "counts": [
+        13,
+        30,
+        1,
+        31,
+        50
+      ]
+    },
+    {
+      "name": "Nagaland",
+      "counts": [
+        8,
+        8,
+        4,
+        2,
+        14
+      ]
+    },
+    {
+      "name": "Odisha",
+      "counts": [
+        1931,
+        2037,
+        1983,
+        2348,
+        2501
+      ]
+    },
+    {
+      "name": "Punjab",
+      "counts": [
+        378,
+        551,
+        697,
+        511,
+        888
+      ]
+    },
+    {
+      "name": "Rajasthan",
+      "counts": [
+        1354,
+        1504,
+        1833,
+        2435,
+        1527
+      ]
+    },
+    {
+      "name": "Sikkim",
+      "counts": [
+        0,
+        0,
+        26,
+        12,
+        15
+      ]
+    },
+    {
+      "name": "Tamil Nadu",
+      "counts": [
+        782,
+        1076,
+        2082,
+        4121,
+        5793
+      ]
+    },
+    {
+      "name": "Telangana",
+      "counts": [
+        5024,
+        10303,
+        15297,
+        18236,
+        27230
+      ]
+    },
+    {
+      "name": "Tripura",
+      "counts": [
+        34,
+        24,
+        30,
+        36,
+        33
+      ]
+    },
+    {
+      "name": "Uttar Pradesh",
+      "counts": [
+        11097,
+        8829,
+        10117,
+        10794,
+        11073
+      ]
+    },
+    {
+      "name": "Uttarakhand",
+      "counts": [
+        243,
+        718,
+        559,
+        494,
+        543
+      ]
+    },
+    {
+      "name": "West Bengal",
+      "counts": [
+        712,
+        513,
+        401,
+        309,
+        282
+      ]
+    },
+    {
+      "name": "Andaman & Nicobar Islands",
+      "counts": [
+        5,
+        8,
+        28,
+        47,
+        28
+      ]
+    },
+    {
+      "name": "Chandigarh",
+      "counts": [
+        17,
+        15,
+        27,
+        23,
+        116
+      ]
+    },
+    {
+      "name": "Dadra & Nagar Haveli and Daman & Diu",
+      "counts": [
+        3,
+        5,
+        5,
+        6,
+        5
+      ]
+    },
+    {
+      "name": "Delhi",
+      "counts": [
+        168,
+        356,
+        685,
+        407,
+        404
+      ]
+    },
+    {
+      "name": "Jammu & Kashmir",
+      "counts": [
+        120,
+        154,
+        173,
+        185,
+        114
+      ]
+    },
+    {
+      "name": "Ladakh",
+      "counts": [
+        1,
+        5,
+        3,
+        1,
+        1
+      ]
+    },
+    {
+      "name": "Lakshadweep",
+      "counts": [
+        3,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "Puducherry",
+      "counts": [
+        10,
+        0,
+        64,
+        147,
+        142
+      ]
+    }
+  ],
+  "heads": [
+    {
+      "name": "Information Technology Act",
+      "counts": [
+        29643,
+        27427,
+        31908,
+        44237,
+        44872
+      ]
+    },
+    {
+      "name": "IPC/BNS",
+      "counts": [
+        20201,
+        25384,
+        33798,
+        41849,
+        56747
+      ]
+    },
+    {
+      "name": "Other special and local laws",
+      "counts": [
+        191,
+        163,
+        187,
+        334,
+        309
+      ]
+    }
+  ],
+  "selectedHeads": [
+    {
+      "name": "Fraud",
+      "counts": [
+        10395,
+        14007,
+        17470,
+        19466,
+        29758
+      ]
+    },
+    {
+      "name": "Cheating",
+      "counts": [
+        4480,
+        6343,
+        10509,
+        16943,
+        19296
+      ]
+    },
+    {
+      "name": "Data theft",
+      "counts": [
+        98,
+        170,
+        97,
+        113,
+        88
+      ]
+    },
+    {
+      "name": "Organized cyber crimes",
+      "counts": [
+        null,
+        null,
+        null,
+        null,
+        60
+      ]
+    }
+  ]
+}

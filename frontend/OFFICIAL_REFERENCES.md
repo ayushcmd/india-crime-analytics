@@ -1,0 +1,3 @@
+# Official research reference datasets
+
+These static references are separate from the experimental MongoDB dataset. Cybercrime: MHA parliamentary reply via PIB, 21 July 2026, Annexures I–II, 2020–2024. The 36 jurisdiction rows reconcile to published national totals for each year; selected crime heads are not exhaustive and missing values are null. Justice: Social Justice Ministry parliamentary reply, 27 July 2026, published national SC/ST Act conviction rates only; denominator counts unavailable. Legal: NCRB section comparison, selected mappings for reference; never use section correspondence as proof of statistical equivalence. See source URLs in each JSON. No production database changes. Do not label the remaining dashboard as official.

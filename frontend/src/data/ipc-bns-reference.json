@@ -1,0 +1,84 @@
+{
+  "source": "https://cytrain.ncrb.gov.in/staticpage/web_pages/SectionTableBNS.html",
+  "effective": "2024-07-01",
+  "mappings": [
+    {
+      "ipc": "378",
+      "bns": "303(1)",
+      "subject": "Theft definition",
+      "status": "corresponding"
+    },
+    {
+      "ipc": "379",
+      "bns": "303(2)",
+      "subject": "Theft punishment",
+      "status": "changed"
+    },
+    {
+      "ipc": "380",
+      "bns": "305",
+      "subject": "Theft in specified places",
+      "status": "review"
+    },
+    {
+      "ipc": "390",
+      "bns": "309(1), 309(2), 309(3)",
+      "subject": "Robbery definition",
+      "status": "split"
+    },
+    {
+      "ipc": "392",
+      "bns": "309(4)",
+      "subject": "Robbery punishment",
+      "status": "review"
+    },
+    {
+      "ipc": "391",
+      "bns": "310(1)",
+      "subject": "Dacoity definition",
+      "status": "review"
+    },
+    {
+      "ipc": "395",
+      "bns": "310(2)",
+      "subject": "Dacoity punishment",
+      "status": "review"
+    },
+    {
+      "ipc": "415",
+      "bns": "318(1)",
+      "subject": "Cheating definition",
+      "status": "review"
+    },
+    {
+      "ipc": "420",
+      "bns": "318(4)",
+      "subject": "Cheating inducing delivery of property",
+      "status": "review"
+    },
+    {
+      "ipc": "416",
+      "bns": "319(1)",
+      "subject": "Cheating by personation",
+      "status": "review"
+    },
+    {
+      "ipc": "419",
+      "bns": "319(2)",
+      "subject": "Punishment for cheating by personation",
+      "status": "review"
+    },
+    {
+      "ipc": null,
+      "bns": "304",
+      "subject": "Snatching",
+      "status": "new"
+    },
+    {
+      "ipc": null,
+      "bns": "106(2)",
+      "subject": "Specified death by negligence provision",
+      "status": "not commenced on 1 July 2024"
+    }
+  ]
+}
