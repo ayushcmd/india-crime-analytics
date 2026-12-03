@@ -1,5 +1,6 @@
 import React,{useState} from 'react'
 import OfficialReferences from './OfficialReferences'
+import AnnualResearch from './AnnualResearch'
 import {pearson,validatePairs} from '../data/researchMath.js'
 const links=[
  ['Legal classifications','IPC and BNS categories are not interchangeable. BNS commenced on 1 July 2024, with exceptions; transition-year totals need source-level review.','https://www.indiacode.nic.in/'],
@@ -21,6 +22,7 @@ export default function ResearchWorkspace(){
  return <section className="intel-module">
   <div className="intel-split">{links.map(([title,description,url])=><article key={title} style={{padding:14,border:'1px solid var(--border)',borderRadius:8}}><h3>{title}</h3><p>{description}</p><a href={url} target="_blank" rel="noopener noreferrer">Official reference</a></article>)}</div>
   <OfficialReferences/>
+  <AnnualResearch/>
   <h3>Local socioeconomic correlation calculator</h3>
   <p>Import an aligned JSON dataset for exploratory analysis. Nothing is uploaded. Source information is supplied by you and is not independently verified by this tool. The global filters do not apply to local research files.</p>
   <details><summary>Input format</summary><pre style={{overflowX:'auto'}}>{JSON.stringify({year:2024,xLabel:'Indicator X',yLabel:'Indicator Y',xSource:'https://example.invalid/source-x',ySource:'https://example.invalid/source-y',rows:[{geography:'Example A',x:10,y:20},{geography:'Example B',x:20,y:25},{geography:'Example C',x:30,y:22}]},null,2)}</pre></details>
