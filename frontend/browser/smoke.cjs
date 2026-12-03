@@ -70,7 +70,9 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByLabel('Navigation language',{exact:true}).selectOption('hi');
   await page.waitForFunction(()=>document.documentElement.lang==='hi');
   assert.equal(await page.getByLabel('क्षेत्र',{exact:true}).inputValue(),'Bihar');
-  await page.locator('main article').getByText('बिहार',{exact:true}).waitFor();
+  assert.equal(await page.locator('.ov-kpi-primary .ov-scope-name').textContent(),'बिहार');
+  assert.equal(await page.locator('.ov-kpi-primary .ov-scope-year').textContent(),'2024');
+  assert.equal(await page.locator('.ov-kpi-primary .ov-number').textContent(),'2,38,753');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('नेविगेशन की भाषा',{exact:true}).selectOption('en');
   await page.waitForFunction(()=>document.documentElement.lang==='en');
