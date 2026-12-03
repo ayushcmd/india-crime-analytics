@@ -48,7 +48,7 @@ test('published reference, localization and mobile navigation on '+process.env.B
   await page.locator('main article').getByText('3,53,502',{exact:true}).waitFor();
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Menu',exact:true}).click();
-  await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
+  await page.locator('#intel-navigation').getByRole('button',{name:'Cybercrime',exact:true}).click();
   await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText(/Bihar · selected year: 2024 · 6,380 registered cases/).waitFor();

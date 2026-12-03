@@ -82,7 +82,7 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByLabel('Measure',{exact:true}).selectOption('sll');
   await page.getByText('1,21,875',{exact:true}).first().waitFor();
   assert.equal(await page.getByLabel('Reporting year',{exact:true}).locator('option').filter({hasText:/^2024$/}).count(),0);
-  await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
+  await page.locator('#intel-navigation').getByRole('button',{name:'Cybercrime',exact:true}).click();
   await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
   await page.getByLabel('Reporting year',{exact:true}).selectOption('2024');
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
