@@ -1,0 +1,3 @@
+# Reproducible research briefs
+
+The cybercrime reference exports a deterministic print-ready HTML brief and JSON data package from the exact selected jurisdiction, national crime head and year. Includes all available years, selected observation (null if unavailable), publication date, source URL, version, retrieval-independent generation date and limitations. No general database values or AI narrative are mixed into the report. HTML is escaped and script-free with a restrictive CSP; no external assets are loaded. Open the downloaded HTML and use browser Print → Save as PDF. Browser print pagination and assistive-technology review remain to be verified; no direct binary PDF generator is included. The report uses the fixed official reference, not a fresh source fetch.
