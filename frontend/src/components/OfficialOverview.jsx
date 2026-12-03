@@ -10,8 +10,8 @@ export default function OfficialOverview({language='en',onExplore}){
   <p><strong>{t('Published government reference','प्रकाशित सरकारी आँकड़े')}</strong> · {data.source.reference}. {t('Published 21 July 2026; reporting years 2022–2024.','प्रकाशन 21 जुलाई 2026; रिपोर्टिंग वर्ष 2022–2024।')}</p>
   <p>{t('Cognizable IPC/BNS registered cases only. Special and local laws are excluded. These are not estimates of actual crime or safety.','केवल IPC/BNS के अंतर्गत दर्ज संज्ञेय मामले। विशेष और स्थानीय कानून शामिल नहीं हैं। ये वास्तविक अपराध या सुरक्षा का अनुमान नहीं हैं।')}</p>
   <div className="intel-tools">
-   <label>{t('Reporting year','रिपोर्टिंग वर्ष')} <select value={year} onChange={e=>setYear(Number(e.target.value))}>{data.years.map(y=><option key={y}>{y}</option>)}</select></label>
-   <label>{t('Jurisdiction','क्षेत्र')} <select value={state} onChange={e=>setState(e.target.value)}><option value="all">{t('All India','सम्पूर्ण भारत')}</option>{data.states.map(r=><option key={r.name}>{r.name}</option>)}</select></label>
+   <label>{t('Reporting year','रिपोर्टिंग वर्ष')} <select aria-label={t('Reporting year','रिपोर्टिंग वर्ष')} value={year} onChange={e=>setYear(Number(e.target.value))}>{data.years.map(y=><option key={y}>{y}</option>)}</select></label>
+   <label>{t('Jurisdiction','क्षेत्र')} <select aria-label={t('Jurisdiction','क्षेत्र')} value={state} onChange={e=>setState(e.target.value)}><option value="all">{t('All India','सम्पूर्ण भारत')}</option>{data.states.map(r=><option key={r.name}>{r.name}</option>)}</select></label>
   </div>
   <div className="intel-kpis">
    <article style={{padding:18,border:'1px solid var(--border)',borderRadius:10,background:'var(--bg-card)'}}><p>{t('Registered IPC/BNS cases','दर्ज IPC/BNS मामले')} · {year}</p><strong style={{fontSize:'clamp(26px,5vw,42px)'}}>{fmt(view.count)}</strong><p>{view.geography}</p></article>

@@ -31,10 +31,11 @@ self.addEventListener('fetch',event=>{
  if(r.method!=='GET'||u.origin!==self.location.origin||r.headers.has('Authorization')||r.headers.has('Range'))return;
  if(r.mode==='navigate'&&(u.pathname==='/'||u.pathname==='/index.html')){
   event.respondWith((async()=>{
-   try{return await fetch(r)}catch{
-    const saved=await (await caches.open(CACHE)).match(shell);
-    return saved||new Response('Offline application shell unavailable. Reconnect to load the dashboard.',{status:503,headers:{'Content-Type':'text/plain'}});
-   }
+   // Serve the controlled build's shell, not a newer deployment's index.
+   // The browser checks sw.js independently; the new build activates after old tabs close.
+   const saved=await (await caches.open(CACHE)).match(shell);
+   if(saved)return saved;
+   try{return await fetch(r)}catch{return new Response('Offline application shell unavailable. Reconnect to load the dashboard.',{status:503,headers:{'Content-Type':'text/plain'}});}
   })());return;
  }
  if(paths.has(u.href)){

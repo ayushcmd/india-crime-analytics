@@ -1,0 +1,67 @@
+// Run against the local production build; no production services or API keys.
+const { chromium }=require('playwright');
+const {spawn}=require('node:child_process');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const {test}=require('node:test');
+const path=require('node:path');
+const origin='http://127.0.0.1:4173';
+async function start(){
+ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:path.resolve(__dirname,'..'),stdio:'inherit'});
+ try{
+  for(let i=0;i<60;i++){
+   if(server.exitCode!==null)throw Error('Preview server exited');
+   try{if((await fetch(origin)).ok)return server}catch{}
+   await new Promise(r=>setTimeout(r,500));
+  }
+  throw Error('Preview server unavailable');
+ }catch(e){server.kill();throw e;}
+}
+test('desktop/mobile official overview, research export and offline shell',{timeout:120000},async()=>{
+ const server=await start();let browser;
+ try{
+  browser=await chromium.launch({headless:true});
+  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,serviceWorkers:'allow'});
+  // Block all external requests, including production API calls and fonts.
+  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
+  await page.getByText('35,44,608',{exact:true}).first().waitFor();
+  await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
+  await page.getByText('2,38,753',{exact:true}).first().waitFor();
+  await page.getByLabel('Reporting year',{exact:true}).selectOption('2023');
+  await page.getByText('2,31,627',{exact:true}).first().waitFor();
+  await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
+  await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
+  const downloadPromise=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Reproducible report (JSON)',exact:true}).click();
+  const download=await downloadPromise;
+  const report=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+  assert.equal(report.datasetVersion,'mha-pib-2287039-2026-07-21');
+  assert.equal(report.rows.length,5);
+  await page.getByRole('button',{name:'Official overview',exact:false}).click();
+  await page.getByText('35,44,608',{exact:true}).first().waitFor();
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
+  const cached=await page.evaluate(async()=>{
+   const names=(await caches.keys()).filter(n=>n.startsWith('india-crime-public-v1-'));
+   const keys=(await Promise.all(names.map(async n=>(await (await caches.open(n)).keys()).map(r=>r.url)))).flat();
+   return keys;
+  });
+  assert.ok(cached.some(u=>u.endsWith('/index.html')));
+  assert.ok(cached.every(u=>new URL(u).origin===origin&&!new URL(u).pathname.startsWith('/api/')));
+  await context.setOffline(true);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByText('35,44,608',{exact:true}).first().waitFor();
+  await page.getByText('Offline: showing bundled references or saved responses. Live API and AI are unavailable.',{exact:true}).waitFor();
+  await context.setOffline(false);
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await page.getByRole('button',{name:'Research lab',exact:false}).click();
+  await page.getByText('Annual trend research',{exact:true}).waitFor();
+  await page.getByText(/Forecast withheld/).waitFor();
+  assert.deepEqual(errors,[]);
+  await context.close();
+ }finally{await browser?.close();server.kill();}
+});

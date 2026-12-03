@@ -35,3 +35,6 @@
 @media(prefers-reduced-motion:reduce) {
  *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
 }
+
+.intel-module select { max-width:100%; min-width:0; }
+.intel-tools > label { max-width:100%; overflow-wrap:anywhere; }
