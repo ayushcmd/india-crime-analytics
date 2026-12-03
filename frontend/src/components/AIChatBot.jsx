@@ -1,16 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
+import {API_URL as BASE_API} from '../data/api'
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://india-crime-analytics.onrender.com'
+const API_URL=BASE_API
 
-const SUGGESTIONS = [
-  'Which state has highest crime rate?',
-  'What is the trend for cybercrime?',
-  'Compare theft vs robbery data',
-  'Which category is most common?',
-  'How has crime changed since 2018?',
-  'Which states are safest in India?',
-]
+const SUGGESTIONS=['Summarize the selected records','Which categories appear most in this selection?','Explain the trend and limitations','इस डेटा की सीमाएँ बताइए']
 
 function TypingDots() {
   return (
@@ -55,6 +49,7 @@ function Message({ msg }) {
         boxShadow: isUser ? '0 4px 14px var(--accent-glow)' : 'none',
       }}>
         {msg.content}
+        {msg.evidence&&<details style={{marginTop:10}}><summary>Database evidence · unverified</summary><p>{msg.evidence.scope.year} · {msg.evidence.scope.state} · {msg.evidence.scope.category}</p><p>Record sum: {msg.evidence.recordSum===null?'Unavailable':Number(msg.evidence.recordSum).toLocaleString('en-IN')} · Rows: {msg.evidence.rowCount}</p><p>{msg.evidence.warning}</p><p>{new Date(msg.evidence.retrievedAt).toLocaleString('en-IN')}</p>{msg.evidence.sourcePaths.filter(path=>typeof path==='string'&&path.startsWith('/api/analytics/')).map(path=><div key={path}><a href={API_URL+path} target="_blank" rel="noopener noreferrer" style={{color:'var(--accent)'}}>Query: {path.split('?')[0]}</a></div>)}</details>}
       </div>
     </div>
   )
@@ -63,7 +58,7 @@ function Message({ msg }) {
 export default function AIChatBot({ filters, dash }) {
   const [open,     setOpen]     = useState(false)
   const [messages, setMessages] = useState([
-    { role:'assistant', content:'Namaste! 🇮🇳 I\'m CrimeBot — your AI assistant for this dashboard. Ask me anything about India crime statistics, trends, or state comparisons!' }
+    { role:'assistant', content:'Namaste! 🇮🇳 I\'m CrimeBot — your AI assistant for this dashboard. I can explain the selected unverified records. Change dashboard filters to research another scope!' }
   ])
   const [input,    setInput]    = useState('')
   const [loading,  setLoading]  = useState(false)
@@ -94,7 +89,8 @@ export default function AIChatBot({ filters, dash }) {
         context:  { year: filters?.year, state: filters?.state, category: filters?.category },
       })
       const reply = res.data.reply
-      setMessages(prev => [...prev, { role:'assistant', content: reply }])
+      const evidence=res.data.evidence
+      setMessages(prev => [...prev, { role:'assistant', content: reply,evidence }])
       if (!open) setUnread(u => u + 1)
     } catch (err) {
       setMessages(prev => [...prev, {
@@ -111,7 +107,7 @@ export default function AIChatBot({ filters, dash }) {
   }
 
   const clearChat = () => setMessages([
-    { role:'assistant', content:'Chat cleared! Ask me anything about India crime data 🇮🇳' }
+    { role:'assistant', content:'Chat cleared! Ask about the selected records 🇮🇳' }
   ])
 
   return (
@@ -135,8 +131,8 @@ export default function AIChatBot({ filters, dash }) {
       {/* ── Chat window ── */}
       {open && (
         <div style={{
-          position:'fixed', bottom:90, right:24, zIndex:1000,
-          width:380, height:540,
+          position:'fixed', bottom:90, right:16, zIndex:1000,
+          width:'min(420px, calc(100vw - 32px))', height:'min(600px, calc(100dvh - 110px))',
           background:'var(--bg-card)',
           border:'1px solid var(--border-bright)',
           borderRadius:18,
@@ -165,12 +161,12 @@ export default function AIChatBot({ filters, dash }) {
                 <p style={{ color:'var(--text-primary)', fontFamily:'var(--font-display)', letterSpacing:2, fontSize:15 }}>CRIMEBOT</p>
                 <div style={{ display:'flex', alignItems:'center', gap:5 }}>
                   <span style={{ width:6, height:6, borderRadius:'50%', background:'var(--green)', boxShadow:'0 0 6px var(--green)', display:'inline-block' }} />
-                  <span style={{ color:'var(--green)', fontFamily:'var(--font-mono)', fontSize:9, letterSpacing:1 }}>AI ONLINE</span>
+                  <span style={{ color:'var(--green)', fontFamily:'var(--font-mono)', fontSize:9, letterSpacing:1 }}>RESEARCH ASSISTANT</span>
                 </div>
               </div>
             </div>
             <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-              <button onClick={clearChat} style={{
+              <button onClick={clearChat} disabled={loading} style={{
                 background:'transparent', border:'1px solid var(--border)', borderRadius:6,
                 color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10,
                 padding:'4px 10px', cursor:'pointer', letterSpacing:1,
@@ -193,7 +189,7 @@ export default function AIChatBot({ filters, dash }) {
           </div>
 
           {/* Context pill */}
-          {(filters?.state !== 'all' || filters?.category !== 'all') && (
+          {filters && (
             <div style={{ padding:'8px 14px', background:'var(--bg-surface)', borderBottom:'1px solid var(--border)', display:'flex', gap:6, flexWrap:'wrap' }}>
               <span style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:9, letterSpacing:1 }}>CONTEXT:</span>
               {filters?.state !== 'all' && (
@@ -245,7 +241,7 @@ export default function AIChatBot({ filters, dash }) {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={handleKey}
-              placeholder="Ask about crime data..."
+              placeholder="Ask about selected data..." aria-label="Research question" maxLength={2000}
               disabled={loading}
               style={{
                 flex:1, padding:'10px 14px',
