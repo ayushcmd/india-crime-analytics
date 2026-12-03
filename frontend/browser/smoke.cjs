@@ -28,7 +28,7 @@ test('desktop/mobile official overview, research export and offline shell',{time
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
-  await page.getByText('35,44,608',{exact:true}).waitFor();
+  await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('Reporting year',{exact:true}).selectOption('2023');
@@ -42,7 +42,7 @@ test('desktop/mobile official overview, research export and offline shell',{time
   assert.equal(report.datasetVersion,'mha-pib-2287039-2026-07-21');
   assert.equal(report.rows.length,5);
   await page.getByRole('button',{name:'Official overview',exact:false}).click();
-  await page.getByText('35,44,608',{exact:true}).waitFor();
+  await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
   const cached=await page.evaluate(async()=>{
    const names=(await caches.keys()).filter(n=>n.startsWith('india-crime-public-v1-'));
@@ -53,7 +53,7 @@ test('desktop/mobile official overview, research export and offline shell',{time
   assert.ok(cached.every(u=>new URL(u).origin===origin&&!new URL(u).pathname.startsWith('/api/')));
   await context.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.getByText('35,44,608',{exact:true}).waitFor();
+  await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.getByText('Offline: showing bundled references or saved responses. Live API and AI are unavailable.',{exact:true}).waitFor();
   await context.setOffline(false);
   await page.setViewportSize({width:390,height:844});
