@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {navigation,parseView,viewSearch} from '../data/navigation.js'
 import ResearchWorkspace from './ResearchWorkspace'
+import OfficialOverview from './OfficialOverview'
 import CyberExplorer from './CyberExplorer'
 import DataExport from './DataExport'
 import './intelligence.css'
@@ -90,6 +91,8 @@ export default function Dashboard() {
   const renderContent = () => {
     switch (activeNav) {
       case 'home':
+        return <OfficialOverview language={language} onExplore={()=>setActiveNav('experimental')}/>
+      case 'experimental':
         return (
           <div style={{ display:'flex', flexDirection:'column', gap:24 }}>
             {dash && <SummaryCards data={dash} />}
@@ -183,7 +186,8 @@ export default function Dashboard() {
         {language==='hi'&&<small>नेविगेशन का हिन्दी अनुवाद उपलब्ध है; कुछ चार्ट अंग्रेज़ी में हैं।</small>}
       </aside>
       <main id="main-content" className="intel-main" tabIndex={-1}>
-        <header><p style={{color:'var(--text-muted)',fontSize:13}}>INDIA / ANALYTICS / {filters.year}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
+        <header><p style={{color:'var(--text-muted)',fontSize:13}}>INDIA / {activeNav==='home'?'PUBLISHED REFERENCE':'ANALYTICS / '+filters.year}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
+        {activeNav!=='home'&&<>
         <div role="status" className="intel-status">
           <span>{live?'Live response':'Saved data'} · {new Date(fetchedAt).toLocaleString('en-IN')}</span>
           {refreshing&&<span>Refreshing…</span>}
@@ -191,12 +195,13 @@ export default function Dashboard() {
         </div>
         <aside className="intel-warning"><strong>{t('Data verification pending','डेटा सत्यापन बाकी है')}</strong><p>{t('Figures may include synthetic or unverified records. Do not use them as official NCRB statistics or safety assessments.','आँकड़े कृत्रिम या असत्यापित हो सकते हैं। इन्हें आधिकारिक अपराध आँकड़े या सुरक्षा का आकलन न मानें।')}</p></aside>
         <Filters filters={filters} setFilters={setFilters}/>
+        </>}
         {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
         <OfflineStatus/>
         {renderContent()}
         <footer className="intel-footer">India Crime Intelligence · Experimental data · v3</footer>
       </main>
-      <AIChatBot filters={filters} dash={dash}/>
+      {activeNav!=='home'&&<AIChatBot filters={filters} dash={dash}/>}
       <HelplinePopup/>
     </div>
   )
