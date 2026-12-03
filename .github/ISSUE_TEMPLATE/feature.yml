@@ -1,0 +1,21 @@
+name: Feature proposal
+description: Suggest a focused research, accessibility or engineering improvement.
+title: "[Proposal] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Problem and intended outcome
+      description: Explain the use case and check existing issues first.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Sources, limitations and alternatives

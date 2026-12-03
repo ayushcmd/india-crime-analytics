@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" role="img" aria-labelledby="title desc">
+<title id="title">India Crime Intelligence architecture</title><desc id="desc">Published references and local research stay in the browser. Experimental analytics call Express, MongoDB and optional Groq. Local validation and staging are separate from production.</desc>
+<rect width="900" height="460" rx="16" fill="#f4f6f8"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#718da5"/></marker></defs>
+<g font-family="system-ui,Segoe UI,Arial,sans-serif" fill="#172336">
+<text x="30" y="35" font-size="19" font-weight="700">Application architecture</text>
+<text x="30" y="55" font-size="12" fill="#52657b">Published references and experimental data follow separate paths.</text>
+<g stroke="#dfe4eb" fill="#fff" stroke-width="1.3"><rect x="30" y="76" width="840" height="80" rx="9"/><rect x="30" y="190" width="250" height="91" rx="9"/><rect x="325" y="190" width="250" height="91" rx="9"/><rect x="620" y="190" width="250" height="91" rx="9"/><rect x="30" y="342" width="397" height="85" rx="9"/><rect x="473" y="342" width="397" height="85" rx="9"/></g>
+<rect x="30" y="76" width="5" height="80" rx="2" fill="#ed6504"/><rect x="30" y="190" width="5" height="91" rx="2" fill="#168378"/>
+<g font-size="15" font-weight="650"><text x="50" y="105">Browser application</text><text x="50" y="217">Published reference views</text><text x="345" y="217">Experimental API</text><text x="640" y="217">Optional Groq assistant</text><text x="50" y="368">Offline validation and local staging</text><text x="493" y="368">Legacy MongoDB</text></g>
+<g font-size="12" fill="#52657b"><text x="50" y="126">React / Vite / Recharts · public offline shell · local research</text><text x="50" y="239">Bundled JSON and local files</text><text x="50" y="258">No legacy API required</text><text x="345" y="239">Express · bounded queries</text><text x="345" y="258">Validation and scoped evidence</text><text x="640" y="239">Constrained statistical context</text><text x="640" y="258">Deterministic fallback</text><text x="50" y="390">Python reconciliation · versioned reference staging</text><text x="50" y="409">Separate from production; reviewed migration only</text><text x="493" y="390">Unverified experimental records</text><text x="493" y="409">Read-only public record endpoints</text></g>
+<g fill="none" stroke="#718da5" stroke-width="1.6" marker-end="url(#arrow)"><path d="M155 156V190"/><path d="M450 156V190"/><path d="M575 235H620"/><path d="M450 281V313H671V342"/></g>
+<path d="M30 311H427" stroke="#dfe4eb" stroke-dasharray="5 4"/>
+<text x="30" y="329" font-size="10" fill="#52657b">SEPARATE LOCAL DATA WORKFLOW</text>
+</g></svg>

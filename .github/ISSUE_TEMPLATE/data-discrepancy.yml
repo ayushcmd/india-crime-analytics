@@ -1,0 +1,26 @@
+name: Data discrepancy
+description: Report a possible source, count, unit or geography discrepancy.
+title: "[Data] "
+body:
+  - type: markdown
+    attributes:
+      value: "Provide published source evidence, not private case records. Do not confuse reporting year with publication year."
+  - type: input
+    id: scope
+    attributes:
+      label: Measure, reporting year and jurisdiction
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Original source and table reference
+      description: Include exact URL, publication date, table/page and unit.
+    validations:
+      required: true
+  - type: textarea
+    id: discrepancy
+    attributes:
+      label: Dashboard value and expected published value
+    validations:
+      required: true
