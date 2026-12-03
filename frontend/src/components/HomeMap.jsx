@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
+import {mapCount,mapBand} from '../data/mapMetrics.js'
 
 const STATES = [
   { id:'jk',  name:'Jammu & Kashmir',   d:'M155,18 L175,12 L205,15 L225,22 L235,35 L228,52 L215,58 L200,62 L182,55 L165,48 L155,35 Z',             dot:[195,38],  label:[190,40]  },
@@ -35,72 +36,30 @@ const STATES = [
 ]
 
 const RISK_LEVELS = {
-  critical: { label:'High Risk',   fill:'rgba(220,38,38,0.22)',  stroke:'rgba(220,38,38,0.7)',  dot:'220,38,38',  text:'#dc2626', badge:'#dc2626' },
-  high:     { label:'Concerning',  fill:'rgba(234,88,12,0.18)',  stroke:'rgba(234,88,12,0.65)', dot:'234,88,12',  text:'#ea580c', badge:'#ea580c' },
-  moderate: { label:'Moderate',    fill:'rgba(6,182,212,0.15)',  stroke:'rgba(6,182,212,0.55)', dot:'6,182,212',  text:'#0891b2', badge:'#0891b2' },
-  safe:     { label:'Safe',        fill:'rgba(22,163,74,0.15)',  stroke:'rgba(22,163,74,0.5)',  dot:'22,163,74',  text:'#16a34a', badge:'#16a34a' },
+  missing: {label:'No data',fill:'rgba(148,163,184,0.08)',stroke:'rgba(148,163,184,0.5)',dot:'148,163,184',text:'#94a3b8',badge:'#94a3b8'},
+  critical: { label:'Highest volume',   fill:'rgba(220,38,38,0.22)',  stroke:'rgba(220,38,38,0.7)',  dot:'220,38,38',  text:'#dc2626', badge:'#dc2626' },
+  high:     { label:'High volume',  fill:'rgba(234,88,12,0.18)',  stroke:'rgba(234,88,12,0.65)', dot:'234,88,12',  text:'#ea580c', badge:'#ea580c' },
+  moderate: { label:'Medium volume',    fill:'rgba(6,182,212,0.15)',  stroke:'rgba(6,182,212,0.55)', dot:'6,182,212',  text:'#0891b2', badge:'#0891b2' },
+  safe:     { label:'Low volume',        fill:'rgba(22,163,74,0.15)',  stroke:'rgba(22,163,74,0.5)',  dot:'22,163,74',  text:'#16a34a', badge:'#16a34a' },
 }
 
-const DEFAULT_LEVELS = {
-  'Uttar Pradesh':'critical', 'Bihar':'critical', 'Madhya Pradesh':'critical',
-  'Maharashtra':'critical',   'Rajasthan':'high',  'West Bengal':'high',
-  'Delhi':'high',             'Telangana':'high',  'Andhra Pradesh':'high',
-  'Haryana':'high',           'Gujarat':'moderate','Karnataka':'moderate',
-  'Odisha':'moderate',        'Jharkhand':'moderate','Chhattisgarh':'moderate',
-  'Assam':'moderate',         'Tamil Nadu':'moderate',
-}
-
-const DEFAULT_CRIMES = {
-  'Uttar Pradesh':159063, 'Bihar':79757, 'Maharashtra':70823, 'Madhya Pradesh':54187,
-  'West Bengal':46028,    'Rajasthan':45877, 'Karnataka':38420, 'Gujarat':35210,
-  'Delhi':32890,          'Andhra Pradesh':28450, 'Telangana':26780, 'Haryana':24560,
-  'Tamil Nadu':22340,     'Odisha':18920, 'Jharkhand':15670, 'Chhattisgarh':14230,
-  'Assam':13450,          'Punjab':12890, 'Uttarakhand':8920, 'Kerala':8340,
-  'Himachal Pradesh':4230,'Jammu & Kashmir':3890,'Meghalaya':2340,'Tripura':2120,
-  'Nagaland':1230,        'Manipur':1180, 'Arunachal Pradesh':980,'Mizoram':870,
-  'Sikkim':420,           'Goa':980,      'Ladakh':320,
-}
-
-function getRiskLevel(name, comparisonData) {
-  if (comparisonData && comparisonData.length) {
-    const found = comparisonData.find(d => d.state === name)
-    if (found) {
-      const max = Math.max(...comparisonData.map(d => d.totalCrimes || 0))
-      const ratio = (found.totalCrimes || 0) / max
-      if (ratio > 0.55) return 'critical'
-      if (ratio > 0.28) return 'high'
-      if (ratio > 0.10) return 'moderate'
-      return 'safe'
-    }
-  }
-  return DEFAULT_LEVELS[name] || 'safe'
-}
-
-function getCrimeCount(name, comparisonData) {
-  if (comparisonData && comparisonData.length) {
-    const found = comparisonData.find(d => d.state === name)
-    if (found) return (found.totalCrimes || 0).toLocaleString()
-  }
-  return (DEFAULT_CRIMES[name] || 0).toLocaleString()
+const getRiskLevel=mapBand
+function getCrimeCount(name,data) {
+ const count=mapCount(name,data)
+ return count===null?'No data':count.toLocaleString('en-IN')
 }
 
 export default function HomeMap({ comparisonData = [] }) {
-  const [tick,     setTick]     = useState(0)
   const [hovered,  setHovered]  = useState(null)
   const [tooltip,  setTooltip]  = useState({ x:0, y:0 })
 
-  useEffect(() => {
-    const id = setInterval(() => setTick(t => t + 1), 60)
-    return () => clearInterval(id)
-  }, [])
-
-  const t = tick * 0.04
 
   const legend = [
-    { level:'safe',     label:'Safe',      color:'#16a34a' },
-    { level:'moderate', label:'Moderate',  color:'#0891b2' },
-    { level:'high',     label:'Concerning',color:'#ea580c' },
-    { level:'critical', label:'High Risk', color:'#dc2626' },
+    {level:'missing',label:'No data',color:'#94a3b8'},
+    { level:'safe',     label:'Low volume',      color:'#16a34a' },
+    { level:'moderate', label:'Medium volume',  color:'#0891b2' },
+    { level:'high',     label:'High volume',color:'#ea580c' },
+    { level:'critical', label:'Highest volume', color:'#dc2626' },
   ]
 
   return (
@@ -110,7 +69,7 @@ export default function HomeMap({ comparisonData = [] }) {
       <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:12 }}>
         <div>
           <h2 style={{ fontFamily:'var(--font-display)', fontSize:32, letterSpacing:3, color:'var(--text-primary)' }}>INDIA CRIME MAP</h2>
-          <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:11, marginTop:4 }}>Hover over a state to see details · Crime risk by state</p>
+          <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:11, marginTop:4 }}>Hover over a state to see details · Relative recorded volume, not safety · schematic map</p>
         </div>
         {/* Legend */}
         <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
@@ -143,7 +102,7 @@ export default function HomeMap({ comparisonData = [] }) {
               {STATES.map((s, i) => {
                 const level = getRiskLevel(s.name, comparisonData)
                 const c = RISK_LEVELS[level]
-                const p = (Math.sin(t * (0.6 + i * 0.04) + i) + 1) / 2
+                const p = 0.5
                 return (
                   <radialGradient key={s.id} id={`hg-${s.id}`} cx="50%" cy="50%" r="50%">
                     <stop offset="0%"   stopColor={`rgb(${c.dot})`} stopOpacity={0.6 * p} />
@@ -157,7 +116,7 @@ export default function HomeMap({ comparisonData = [] }) {
             {STATES.map((s, i) => {
               const level = getRiskLevel(s.name, comparisonData)
               const c     = RISK_LEVELS[level]
-              const p     = (Math.sin(t * (0.6 + i * 0.04) + i) + 1) / 2
+              const p = 0.5
               const isHov = hovered === s.id
               return (
                 <path
@@ -166,7 +125,7 @@ export default function HomeMap({ comparisonData = [] }) {
                   fill={isHov ? c.fill.replace('0.22','0.38').replace('0.18','0.32').replace('0.15','0.28') : c.fill}
                   stroke={c.stroke}
                   strokeWidth={isHov ? 1.4 : 0.8}
-                  style={{ cursor:'pointer', transition:'all 0.2s' }}
+                  style={{ cursor:'pointer' }}
                   onMouseEnter={(e) => {
                     setHovered(s.id)
                     const rect = e.currentTarget.closest('svg').getBoundingClientRect()
@@ -181,11 +140,11 @@ export default function HomeMap({ comparisonData = [] }) {
               )
             })}
 
-            {/* Blinking dots */}
+            {/* Static dots */}
             {STATES.map((s, i) => {
               const level = getRiskLevel(s.name, comparisonData)
               const c     = RISK_LEVELS[level]
-              const p     = (Math.sin(t * (0.9 + i * 0.05) + i * 0.8) + 1) / 2
+              const p = 0.5
               const coreR = level === 'critical' ? 3.2 : level === 'high' ? 2.8 : 2.2
               const ringR = coreR + 2 + p * (level === 'critical' ? 7 : 4)
               const [cx, cy] = s.dot
@@ -240,8 +199,8 @@ export default function HomeMap({ comparisonData = [] }) {
           {STATES
             .slice()
             .sort((a, b) => {
-              const ca = parseInt((getCrimeCount(a.name, comparisonData) || '0').replace(/,/g,''))
-              const cb = parseInt((getCrimeCount(b.name, comparisonData) || '0').replace(/,/g,''))
+              const ca = mapCount(a.name,comparisonData) ?? -1
+              const cb = mapCount(b.name,comparisonData) ?? -1
               return cb - ca
             })
             .map((s, i) => {
@@ -261,7 +220,7 @@ export default function HomeMap({ comparisonData = [] }) {
                   }}
                 >
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                    <span style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:9, minWidth:18 }}>{String(i+1).padStart(2,'0')}</span>
+                    <span style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:9, minWidth:18 }}>{level === 'missing' ? '—' : String(i+1).padStart(2,'0')}</span>
                     <div style={{ width:8, height:8, borderRadius:'50%', background:c.text, boxShadow:`0 0 5px ${c.text}` }} />
                     <span style={{ color:'var(--text-primary)', fontFamily:'var(--font-body)', fontSize:12 }}>{s.name}</span>
                   </div>
@@ -274,7 +233,7 @@ export default function HomeMap({ comparisonData = [] }) {
       </div>
 
       {/* Bottom risk summary */}
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:16 }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(125px,1fr))', gap:16 }}>
         {legend.map(l => {
           const count = STATES.filter(s => getRiskLevel(s.name, comparisonData) === l.level).length
           return (
