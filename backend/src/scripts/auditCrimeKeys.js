@@ -7,7 +7,12 @@ function auditPipeline(){
 }
 function invalidKeyPipeline(){
  const text=field=>({$cond:[{$eq:[{$type:field},'string']},{$ne:[{$trim:{input:field}},'']},false]});
- return [{$match:{$expr:{$not:[{$and:[text('$state'),text('$category'),text('$measure'),text('$datasetVersion'),{$isNumber:'$year'},{$gte:['$year',1900]},{$lte:['$year',2100]}]} } }},{$count:'rowsWithIncompleteKeys'}];
+ const validYear={$cond:[{$isNumber:'$year'},{$and:[{$gte:['$year',1900]},{$lte:['$year',2100]},{$eq:['$year',{$trunc:'$year'}]}]},false]};
+ const validKey={$and:[text('$state'),text('$category'),text('$measure'),text('$datasetVersion'),validYear]};
+ return [
+  {$match:{$expr:{$not:[validKey]}}},
+  {$count:'rowsWithIncompleteKeys'}
+ ];
 }
 async function audit(){
  if(!process.env.MONGODB_URI)throw Error('MONGODB_URI must be explicitly configured');

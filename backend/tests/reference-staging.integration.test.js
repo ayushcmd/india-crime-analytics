@@ -38,11 +38,11 @@ test('local staging stores disjoint immutable versions and refuses changed conte
   await assert.rejects(switchReference(db,{measure,expected:{collection:restored.current,revision:restored.revision},next:refs[1].collection}),/not a staged reference/);
   const auditFixture=await db.createCollection('audit_fixture_only');
   const common={state:'Bihar',year:2024,category:'Theft',measure:'cases',datasetVersion:'v1'};
-  await auditFixture.insertMany([common,{...common},{...common,measure:'other'},{...common,datasetVersion:'v2'},{...common,measure:null}].map(r=>({...r})));
+  await auditFixture.insertMany([common,{...common},{...common,measure:'other'},{...common,datasetVersion:'v2'},{...common,measure:null},{...common,year:2024.5},{...common,year:'2024'}].map(r=>({...r})));
   const result=(await auditFixture.aggregate(auditPipeline()).toArray())[0];
   assert.equal(result.summary[0].duplicateGroups,1);assert.equal(result.summary[0].excessRows,1);
-  assert.equal((await auditFixture.aggregate(invalidKeyPipeline()).toArray())[0].rowsWithIncompleteKeys,1);
-  assert.equal(await auditFixture.countDocuments(),5);
+  assert.equal((await auditFixture.aggregate(invalidKeyPipeline()).toArray())[0].rowsWithIncompleteKeys,3);
+  assert.equal(await auditFixture.countDocuments(),7);
   const r=refs[0];
   await db.collection(r.collection).updateOne({state:r.rows[0].state,year:r.rows[0].year},{$inc:{count:1}});
   await assert.rejects(stageReference(db,r),/contents differ/);
