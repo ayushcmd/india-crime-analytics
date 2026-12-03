@@ -18,3 +18,6 @@ The disposable MongoDB integration test stages 612 source/measure/year rows (inc
 7. Rebuild static snapshots and offline cache version after the verified switch.
 
 No production connection, backup, restoration or schema/index migration was attempted by this PR. Keep #4, #5, #16 and #19 open until these requirements are satisfied.
+
+## Canonical key and validation gate
+New local reference collections use strict MongoDB schema validation for exact measure/version/source, supported jurisdiction and year, nonnegative integer counts and explicit null population/rate; the compound unique index rejects duplicate `(state, year, measure, datasetVersion)` values. CI inserts invalid and duplicate rows into disposable staging and verifies valid records remain unchanged. Existing local versions are not altered automatically. The legacy `auditCrimeKeys.js` reports duplicate group totals, excess rows and incomplete keys using raw read-only collection access (no model/index creation). A credential with read-only permissions is required for a production audit. Geography aliases, unknown measure/version and duplicates must be reconciled before a production index is approved. No production index or migration is applied.
