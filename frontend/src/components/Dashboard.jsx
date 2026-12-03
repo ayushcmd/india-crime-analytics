@@ -196,7 +196,7 @@ export default function Dashboard() {
     <div className="intel-shell">
       <a className="intel-skip" href="#main-content">{t('Skip to content','मुख्य सामग्री पर जाएँ')}</a>
       <aside className="intel-sidebar" onKeyDown={e=>{if(e.key==="Escape"&&!collapsed){setCollapsed(true);menuRef.current?.focus()}}}>
-        <div className="intel-brand"><span className="intel-brand-mark" aria-hidden="true">IN</span><span>India Crime<br/>Intelligence</span></div>
+        <div className="intel-brand"><img src="/brand-logo.svg" alt="India Crime Intelligence" width="960" height="272" /></div>
         <div className="intel-tools">
           <button ref={menuRef} className="intel-button intel-mobile-menu" aria-expanded={!collapsed} aria-controls="intel-navigation" onClick={()=>setCollapsed(v=>!v)}>{t('Menu','मेनू')}</button>
           <label>{t('Language','भाषा')} <select aria-label={t("Navigation language","नेविगेशन की भाषा")} value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
@@ -223,8 +223,8 @@ export default function Dashboard() {
         </>}
         {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
         <OfflineStatus language={language}/>
-        <SectionBoundary key={activeNav} language={language}><Suspense fallback={<p role="status">{t('Loading section…','अनुभाग लोड हो रहा है…')}</p>}>{renderContent()}</Suspense></SectionBoundary>
-        <footer className="intel-footer">India Crime Intelligence · {experimental?t('Experimental data','प्रायोगिक डेटा'):t('Published references and research','प्रकाशित संदर्भ और शोध')} · v3</footer>
+        <SectionBoundary key={activeNav} language={language}><Suspense fallback={<div className="intel-loading" role="status"><img src="/app-icon.svg" alt="" width="36" height="36"/>{t('Loading section…','अनुभाग लोड हो रहा है…')}</div>}>{renderContent()}</Suspense></SectionBoundary>
+        <footer className="intel-footer"><img src="/app-icon.svg" alt="" width="28" height="28"/><span>India Crime Intelligence · {experimental?t('Experimental data','प्रायोगिक डेटा'):t('Published references and research','प्रकाशित संदर्भ और शोध')} · v3</span></footer>
       </main>
       {experimental&&<SectionBoundary key={'assistant-'+activeNav} language={language}><Suspense fallback={null}><AIChatBot filters={filters} dash={dash}/></Suspense></SectionBoundary>}
       <HelplinePopup/>
