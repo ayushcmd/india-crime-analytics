@@ -3,7 +3,7 @@ export default function StateReportCard({data=[]}) {
  const rows=[...(data||[])].filter(r=>Number.isFinite(r.total)&&r.total>=0).sort((a,b)=>b.total-a.total||a._id.localeCompare(b._id))
  const available=rows.filter(r=>Number.isFinite(r.avgRate))
  return <section>
-  <p style={{color:'var(--text-secondary)',marginBottom:16}}>Selected record sums are not safety scores. Rates are illustrative per 100,000 residents only where a single record has a valid population; combined rates, verified coverage and comparable year-on-year changes are unavailable. Reporting differences and overlapping categories may affect counts.</p>
+  <p style={{color:'var(--text-secondary)',marginBottom:16}}>Selected record sums are not safety scores. Illustrative rate = one stored case count ÷ its positive integer population × 100,000 residents. Duplicate, overlapping or multi-year records and missing or invalid denominators have no rate. National and combined rates are withheld; never average state rates. Verified coverage and comparable year-on-year changes are unavailable. Reporting differences and overlapping categories may affect counts.</p>
   {!rows.length?<p role="status">No data available.</p>:<div style={{overflowX:'auto'}}>
    <table style={{width:'100%',textAlign:'left',borderCollapse:'collapse'}}>
     <thead><tr>{['State / UT','Record sum','Rate / 100k','Rate percentile (visible rows)'].map(s=><th key={s} style={{padding:10,borderBottom:'1px solid var(--border)'}}>{s}</th>)}</tr></thead>

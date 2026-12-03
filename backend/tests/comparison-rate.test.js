@@ -8,3 +8,5 @@ test('comparison never averages category rates and preserves the query scope',()
  assert.equal(p[2].$project.avgRate.$cond[2],null);
  assert.equal(p[2].$project.rateMethod.$literal,'single-record-population-v1');
 });
+
+test('rate expression explicitly guards integer counts and denominators',()=>{const p=comparisonPipeline({});const text=JSON.stringify(p);assert.ok(text.includes('$trunc'));assert.ok(text.includes(String(Number.MAX_SAFE_INTEGER)));assert.ok(!text.includes('$avg'))});
