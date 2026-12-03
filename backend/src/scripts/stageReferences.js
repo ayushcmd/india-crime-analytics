@@ -6,14 +6,25 @@ const URI='mongodb://127.0.0.1:27017/crime-data-verified-staging';
 const DB='crime-data-verified-staging';
 const sources=[
  {file:'official-ipc-bns.json',version:'mha-ls332-2026-07-21',measure:'cognizable-ipc-bns',years:[2022,2023,2024],totals:[3561379,3763102,3544608]},
- {file:'official-cybercrime.json',version:'mha-pib-2287039-2026-07-21',measure:'registered-cybercrime',years:[2020,2021,2022,2023,2024],totals:[50035,52974,65893,86420,101928]}
+ {file:'official-cybercrime.json',version:'mha-pib-2287039-2026-07-21',measure:'registered-cybercrime',years:[2020,2021,2022,2023,2024],totals:[50035,52974,65893,86420,101928]},
+ {file:'official-ipc-sll.json',version:'mha-rs407-2025-12-03',measure:'cognizable-ipc-bns',field:'ipc',years:[2021,2022,2023],totals:[3663360,3561379,3763102]},
+ {file:'official-ipc-sll.json',version:'mha-rs407-2025-12-03',measure:'cognizable-sll',field:'sll',years:[2021,2022,2023],totals:[2432950,2263567,2478467]},
+ {file:'official-ipc-sll.json',version:'mha-rs407-2025-12-03',measure:'cognizable-ipc-sll-combined',field:'combined',years:[2021,2022,2023],totals:[6096310,5824946,6241569]}
 ];
 const root=path.resolve(__dirname,'../../../frontend/src/data');
 function validateReference(data,spec){
+ if(spec.field){
+  if(data.version!==spec.version)throw Error('Unexpected dataset version');
+  for(const r of data.states)for(let i=0;i<data.years.length;i++)if(r.ipc[i]+r.sll[i]!==r.combined[i])throw Error('IPC/SLL identity mismatch');
+  data={...data,national:data.national[spec.field],stateTotals:data.stateTotals[spec.field],utTotals:data.utTotals[spec.field],states:data.states.map(r=>({...r,counts:r[spec.field]}))};
+ }
+ if(data.version&&data.version!==spec.version)throw Error('Unexpected dataset version');
  if(JSON.stringify(data.years)!==JSON.stringify(spec.years)||JSON.stringify(data.national)!==JSON.stringify(spec.totals))throw Error('Unexpected reference years or national totals');
  if(!data.source||typeof data.source.url!=='string'||!data.source.url.startsWith('https://')||!data.source.published||!data.source.reference||data.source.unit!=='cases')throw Error('Missing source provenance');
  if(!Array.isArray(data.states)||data.states.length!==36||new Set(data.states.map(r=>r.name)).size!==36)throw Error('Expected 36 distinct jurisdictions');
  const rows=[];
+ const expectedNames=spec.names;
+ if(expectedNames&&data.states.some(r=>!expectedNames.includes(r.name)))throw Error('Unexpected jurisdiction name');
  for(const state of data.states){
   if(typeof state.name!=='string'||!state.name.trim()||!Array.isArray(state.counts)||state.counts.length!==spec.years.length||state.counts.some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Malformed jurisdiction row');
   for(let i=0;i<spec.years.length;i++)rows.push({state:state.name,year:spec.years[i],measure:spec.measure,count:state.counts[i],unit:'cases',datasetVersion:spec.version,sourceUrl:data.source.url,sourcePublished:data.source.published,sourceReference:data.source.reference,dataKind:'source-backed-reference',population:null,crimeRate:null});
@@ -30,10 +41,16 @@ async function loadReferences(){
  const result=[];
  for(const spec of sources){
   const bytes=await readFile(path.join(root,spec.file));
-  const rows=validateReference(JSON.parse(bytes),spec);
+  const data=JSON.parse(bytes);
+  const rows=validateReference(data,spec);
   const digest=createHash('sha256').update(bytes).digest('hex');
   result.push({spec,rows,sha256:digest,collection:'reference_'+spec.measure.replaceAll('-','_')+'_'+digest.slice(0,16)});
  }
+ const current=result[0],historical=result[2];
+ const prior=new Map(historical.rows.map(r=>[r.state+'|'+r.year,r.count]));
+ for(const row of current.rows)if(row.year<=2023&&prior.get(row.state+'|'+row.year)!==row.count)throw Error('Overlapping IPC source mismatch');
+ const names=new Set(current.rows.map(r=>r.state));
+ if(names.size!==36||result.some(ref=>ref.rows.some(r=>!names.has(r.state))))throw Error('Jurisdiction coverage mismatch');
  return result;
 }
 function assertTarget(env,uri){
