@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
 import {API_URL as BASE_API} from '../data/api'
+import {boundedHistory,chatScope,validateChatResponse} from '../data/chatClient.js'
 
 const API_URL=BASE_API
 
@@ -49,13 +50,14 @@ function Message({ msg }) {
         boxShadow: isUser ? '0 4px 14px var(--accent-glow)' : 'none',
       }}>
         {msg.content}
+        {msg.mode==='deterministic'&&<p style={{fontSize:11,marginTop:8}}>Database summary · AI provider not used</p>}
         {msg.evidence&&<details style={{marginTop:10}}><summary>Database evidence · unverified</summary><p>{msg.evidence.scope.year} · {msg.evidence.scope.state} · {msg.evidence.scope.category}</p><p>Record sum: {msg.evidence.recordSum===null?'Unavailable':Number(msg.evidence.recordSum).toLocaleString('en-IN')} · Rows: {msg.evidence.rowCount}</p><p>{msg.evidence.warning}</p><p>{new Date(msg.evidence.retrievedAt).toLocaleString('en-IN')}</p>{msg.evidence.sourcePaths.filter(path=>typeof path==='string'&&path.startsWith('/api/analytics/')).map(path=><div key={path}><a href={API_URL+path} target="_blank" rel="noopener noreferrer" style={{color:'var(--accent)'}}>Query: {path.split('?')[0]}</a></div>)}</details>}
       </div>
     </div>
   )
 }
 
-export default function AIChatBot({ filters, dash }) {
+function ScopedAIChatBot({ filters }) {
   const [open,     setOpen]     = useState(false)
   const [messages, setMessages] = useState([
     { role:'assistant', content:'Namaste! 🇮🇳 I\'m CrimeBot — your AI assistant for this dashboard. I can explain the selected unverified records. Change dashboard filters to research another scope!' }
@@ -63,6 +65,8 @@ export default function AIChatBot({ filters, dash }) {
   const [input,    setInput]    = useState('')
   const [loading,  setLoading]  = useState(false)
   const [unread,   setUnread]   = useState(0)
+  const requestRef = useRef(null)
+  useEffect(()=>()=>requestRef.current?.abort(),[])
   const bottomRef  = useRef(null)
   const inputRef   = useRef(null)
 
@@ -76,29 +80,34 @@ export default function AIChatBot({ filters, dash }) {
 
   const send = async (text) => {
     const content = (text || input).trim()
-    if (!content || loading) return
+    if (!content || loading || requestRef.current) return
+    const controller=new AbortController()
+    requestRef.current=controller
+    const scope=chatScope(filters)
     setInput('')
 
-    const newMessages = [...messages, { role:'user', content }]
+    const newMessages = [...messages, { role:'user', content:content.slice(0,2000) }].slice(-60)
     setMessages(newMessages)
     setLoading(true)
 
     try {
       const res = await axios.post(`${API_URL}/api/ai/chat`, {
-        messages: newMessages.slice(-20).map(m => ({ role: m.role, content: m.content.slice(0, 2000) })),
-        context:  { year: filters?.year, state: filters?.state, category: filters?.category },
-      })
-      const reply = res.data.reply
-      const evidence=res.data.evidence
-      setMessages(prev => [...prev, { role:'assistant', content: reply,evidence }])
+        messages: boundedHistory(newMessages),
+        context: scope,
+      },{signal:controller.signal,timeout:45000})
+      if(controller.signal.aborted)return
+      const reply=validateChatResponse(res.data,scope)
+      setMessages(prev => [...prev, { role:'assistant', ...reply }].slice(-60))
       if (!open) setUnread(u => u + 1)
     } catch (err) {
+      if(controller.signal.aborted)return
       setMessages(prev => [...prev, {
-        role:'assistant',
+        role:'assistant',localOnly:true,
         content: '⚠️ AI service unavailable or request limit reached. Please try again or clear the chat.'
       }])
     } finally {
-      setLoading(false)
+      if(requestRef.current===controller)requestRef.current=null
+      if(!controller.signal.aborted)setLoading(false)
     }
   }
 
@@ -175,7 +184,7 @@ export default function AIChatBot({ filters, dash }) {
               onMouseEnter={e => { e.currentTarget.style.borderColor='var(--accent)'; e.currentTarget.style.color='var(--accent)' }}
               onMouseLeave={e => { e.currentTarget.style.borderColor='var(--border)'; e.currentTarget.style.color='var(--text-muted)' }}
               >CLEAR</button>
-              <button onClick={() => setOpen(false)} style={{
+              <button aria-label="Close research assistant" onClick={() => setOpen(false)} style={{
                 width:28, height:28, borderRadius:'50%',
                 background:'var(--bg-elevated)', border:'1px solid var(--border)',
                 color:'var(--text-muted)', cursor:'pointer', fontSize:14,
@@ -253,7 +262,7 @@ export default function AIChatBot({ filters, dash }) {
               onFocus={e => e.target.style.borderColor='var(--accent)'}
               onBlur={e => e.target.style.borderColor='var(--border)'}
             />
-            <button onClick={() => send()} disabled={!input.trim() || loading} style={{
+            <button aria-label="Send research question" onClick={() => send()} disabled={!input.trim() || loading} style={{
               width:40, height:40, borderRadius:10,
               background: input.trim() && !loading ? 'linear-gradient(135deg, var(--accent), #c2410c)' : 'var(--bg-elevated)',
               border:'1px solid var(--border)',
@@ -269,6 +278,7 @@ export default function AIChatBot({ filters, dash }) {
 
       {/* ── Floating bubble button ── */}
       <button
+        aria-label={open?'Close research assistant':'Open research assistant'} aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         style={{
           position:'fixed', bottom:24, right:24, zIndex:1001,
@@ -299,4 +309,9 @@ export default function AIChatBot({ filters, dash }) {
       </button>
     </>
   )
+}
+
+// A changed reporting scope starts a fresh conversation and aborts the old request.
+export default function AIChatBot({filters}){
+ return <ScopedAIChatBot key={JSON.stringify(chatScope(filters))} filters={filters}/>
 }
