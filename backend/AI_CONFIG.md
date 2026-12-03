@@ -1,0 +1,3 @@
+# AI configuration
+
+Set `GROQ_API_KEY` in the backend environment and optionally `GROQ_MODEL` (default `openai/gpt-oss-120b`). Verify the selected model is enabled for your account at https://console.groq.com/docs/models. Missing key does not prevent API startup. The process-wide limiter permits 30 accepted requests per minute and 3 concurrent calls, returning 429 otherwise. Multiple replicas require a shared gateway quota. The AI context contains whole-dataset unverified summary values, not authoritative statistics; detailed grounded retrieval is tracked separately. Run `node --test tests/chat-guard.test.js`; smoke-test valid chat with configured credentials in staging, never paste secrets into logs.

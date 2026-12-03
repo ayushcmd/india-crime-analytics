@@ -90,7 +90,7 @@ export default function AIChatBot({ filters, dash }) {
 
     try {
       const res = await axios.post(`${API_URL}/api/ai/chat`, {
-        messages: newMessages,
+        messages: newMessages.slice(-20).map(m => ({ role: m.role, content: m.content.slice(0, 2000) })),
         context:  { year: filters?.year, state: filters?.state, category: filters?.category },
       })
       const reply = res.data.reply
@@ -99,7 +99,7 @@ export default function AIChatBot({ filters, dash }) {
     } catch (err) {
       setMessages(prev => [...prev, {
         role:'assistant',
-        content: '⚠️ Could not connect to AI service. Make sure GEMINI_API_KEY is set in your backend .env file.'
+        content: '⚠️ AI service unavailable or request limit reached. Please try again or clear the chat.'
       }])
     } finally {
       setLoading(false)
