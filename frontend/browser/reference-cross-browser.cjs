@@ -65,6 +65,20 @@ test('published reference, localization and mobile navigation on '+process.env.B
   assert.equal(await page.getByLabel('Measure',{exact:true}).inputValue(),'combined');
   assert.equal(await page.getByLabel('Jurisdiction',{exact:true}).inputValue(),'Bihar');
   assert.equal(new URL(page.url()).searchParams.get('overview-year'),'2023');
+  await page.setViewportSize({width:1280,height:900});
+  await page.locator('#intel-navigation').getByRole('button',{name:'Published geography',exact:true}).click();
+  await page.getByRole('heading',{name:'Published crime geographic explorer',exact:true}).waitFor();
+  await page.getByLabel('Map measure',{exact:true}).selectOption('combined');
+  assert.equal(await page.getByLabel('Map reporting year',{exact:true}).inputValue(),'2023');
+  const fixture={type:'FeatureCollection',metadata:{year:2023,level:'state',source:'https://example.invalid/test-only',license:'test fixture',version:'fixture'},features:[{type:'Feature',properties:{id:'fixture',name:'Bihar',stateCode:'10'},geometry:{type:'Polygon',coordinates:[[[85,25],[86,25],[86,26],[85,25]]]}}]};
+  await page.getByLabel('Load boundary GeoJSON').setInputFiles({name:'fixture.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(fixture))});
+  const feature=page.getByRole('button',{name:/^Bihar: 3,53,502/});
+  await feature.waitFor();
+  await feature.focus();await page.keyboard.press('Enter');
+  assert.equal(await feature.getAttribute('aria-pressed'),'true');
+  await page.getByLabel('Map reporting year',{exact:true}).selectOption('2022');
+  await page.getByText('Boundary year differs from the reporting year. All geographic counts are withheld.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:/^Bihar: Unavailable/}).waitFor();
   assert.deepEqual(apiRequests,[]);assert.deepEqual(errors,[]);
   await context.close();
  }finally{await browser?.close();server.kill();}
