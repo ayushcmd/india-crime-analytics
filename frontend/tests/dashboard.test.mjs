@@ -121,7 +121,7 @@ test('changing filters aborts old requests and ignores late responses', async ()
   await act(async () => renderer.render(React.createElement(Harness, { filters })))
   assert.equal(oldRequest.config.signal.aborted, true)
   assert.equal(result.dash.totalCrimes, getSnapshotData(filters).dashboard.totalCrimes)
-  await act(async () => oldRequest.resolve({ totalCrimes: -99, topState: 'wrong', topCategory: 'wrong' }))
+  await act(async () => oldRequest.resolve({ totalCrimes: 987654321, topState: 'Delhi', topCategory: 'Theft' }))
   assert.equal(result.dash.totalCrimes, getSnapshotData(filters).dashboard.totalCrimes)
   await unmount()
 })
@@ -177,7 +177,7 @@ test('official homepage does not request experimental analytics',async()=>{
 })
 
 test('static reference views never query the legacy database',async()=>{
- for(const nav of ['cyber','research','correlation','news']){
+ for(const nav of ['official-map','cyber','research','correlation','news']){
   await mount({nav});assert.equal(requests.length,0,nav);assert.equal(result.live,false);assert.equal(result.refreshing,false);await unmount()
  }
 })

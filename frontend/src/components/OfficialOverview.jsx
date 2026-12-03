@@ -1,4 +1,5 @@
 import React,{useMemo,useState} from 'react'
+import {usePublishedScope} from '../hooks/usePublishedScope.js'
 import data from '../data/official-ipc-bns.json'
 import {stateLabel} from '../data/localization.js'
 import {officialMeasures} from '../data/officialMeasures.js'
@@ -27,7 +28,9 @@ function AnnualChart({series,year,onYear,t}){
  </div>
 }
 export default function OfficialOverview({language='en',onExplore,onGeography,onCyber,onResearch}){
- const [year,setYear]=useState(data.years.at(-1)),[state,setState]=useState('all'),[measure,setMeasure]=useState('ipc')
+ const [{year,state,measure},updateScope]=usePublishedScope('overview')
+ const setYear=year=>updateScope({year})
+ const setState=state=>updateScope({state})
  const [query,setQuery]=useState(''),[sort,setSort]=useState('count')
  const config=officialMeasures[measure]
  const {view,national,leaders,share,change}=useMemo(()=>overviewModel(measure,year,state),[measure,year,state])
@@ -44,10 +47,10 @@ export default function OfficialOverview({language='en',onExplore,onGeography,on
    <span className="ov-edition">{t('Reporting coverage','रिपोर्टिंग कवरेज')}<strong>{config.years[0]}–{config.years.at(-1)}</strong></span>
   </div>
   <div className="ov-filter">
-   <label>{t('Measure','माप')}<select aria-label={t('Measure','माप')} value={measure} onChange={e=>{const next=e.target.value;setMeasure(next);if(!officialMeasures[next].years.includes(year))setYear(officialMeasures[next].years.at(-1))}}>{Object.entries(officialMeasures).map(([id,m])=><option key={id} value={id}>{m[language==='hi'?'hi':'en']}</option>)}</select></label>
+   <label>{t('Measure','माप')}<select aria-label={t('Measure','माप')} value={measure} onChange={e=>{updateScope({measure:e.target.value})}}>{Object.entries(officialMeasures).map(([id,m])=><option key={id} value={id}>{m[language==='hi'?'hi':'en']}</option>)}</select></label>
    <label>{t('Reporting year','रिपोर्टिंग वर्ष')}<select aria-label={t('Reporting year','रिपोर्टिंग वर्ष')} value={year} onChange={e=>setYear(Number(e.target.value))}>{config.years.map(y=><option key={y}>{y}</option>)}</select></label>
    <label>{t('Jurisdiction','क्षेत्र')}<select aria-label={t('Jurisdiction','क्षेत्र')} value={state} onChange={e=>{setState(e.target.value);setQuery('')}}><option value="all">{label('All India')}</option>{data.states.map(r=><option key={r.name} value={r.name}>{label(r.name)}</option>)}</select></label>
-   <button type="button" className="ov-reset" onClick={()=>{setMeasure('ipc');setYear(data.years.at(-1));setState('all');setQuery('');setSort('count')}}>{t('Reset filters','फ़िल्टर रीसेट करें')}</button>
+   <button type="button" className="ov-reset" onClick={()=>{updateScope({measure:'ipc',year:data.years.at(-1),state:'all'});setQuery('');setSort('count')}}>{t('Reset filters','फ़िल्टर रीसेट करें')}</button>
   </div>
   <div className="ov-kpis">
    <article className="ov-kpi ov-kpi-primary"><div className="ov-kpi-top"><span>{title}</span><span className="ov-metric-icon"><MetricIcon kind="cases"/></span></div><strong className="ov-number">{fmt(view.count)}</strong><p><span className="ov-scope-name">{label(view.geography)}</span> · <span className="ov-scope-year">{year}</span></p></article>

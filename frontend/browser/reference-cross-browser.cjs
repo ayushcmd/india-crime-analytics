@@ -61,6 +61,10 @@ test('published reference, localization and mobile navigation on '+process.env.B
   assert.equal(report.geography,'Bihar');assert.equal(report.selectedCount,6380);
   await page.goBack({waitUntil:'domcontentloaded'});
   await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
+  await page.locator('.ov-kpi-primary').getByText('3,53,502',{exact:true}).waitFor();
+  assert.equal(await page.getByLabel('Measure',{exact:true}).inputValue(),'combined');
+  assert.equal(await page.getByLabel('Jurisdiction',{exact:true}).inputValue(),'Bihar');
+  assert.equal(new URL(page.url()).searchParams.get('overview-year'),'2023');
   assert.deepEqual(apiRequests,[]);assert.deepEqual(errors,[]);
   await context.close();
  }finally{await browser?.close();server.kill();}
