@@ -1,7 +1,7 @@
 export function singleRecordRate(rows) {
  if(rows.length!==1)return null
  const {count,population}=rows[0]
- return Number.isSafeInteger(count)&&count>=0&&Number.isFinite(population)&&population>0 ? count/population*100000 : null
+ return Number.isSafeInteger(count)&&count>=0&&Number.isSafeInteger(population)&&population>0 ? count/population*100000 : null
 }
 export function groupedCounts(rows,key) {
  const groups=new Map()

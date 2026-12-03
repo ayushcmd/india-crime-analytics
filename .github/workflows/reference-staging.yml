@@ -34,4 +34,4 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: node --test tests/reference-staging.test.js tests/reference-staging.integration.test.js
+      - run: node --test tests/reference-staging.test.js tests/reference-staging.integration.test.js tests/rate-db.integration.test.js
