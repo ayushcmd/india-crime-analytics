@@ -58,13 +58,13 @@ function MetricCard({ title, rawValue, icon, color, glow, isText, delay }) {
 
 export default function SummaryCards({ data }) {
   const cards = [
-    { title:'Total Crimes',   rawValue: data?.totalCrimes || 0,          icon:'⬡', color:'var(--red)',    glow:'rgba(239,68,68,0.12)',   isText: false },
+    { title:'Selected record sum',   rawValue: data?.totalCrimes || 0,          icon:'⬡', color:'var(--red)',    glow:'rgba(239,68,68,0.12)',   isText: false },
     { title:'Top Category',   rawValue: data?.topCategory || 'N/A',      icon:'◈', color:'var(--accent)', glow:'var(--accent-glow)',      isText: true  },
-    { title:'Highest State',  rawValue: data?.topState || 'N/A',         icon:'▲', color:'var(--cyan)',   glow:'var(--cyan-glow)',         isText: true  },
+    { title:'Largest record sum',  rawValue: data?.topState || 'N/A',         icon:'▲', color:'var(--cyan)',   glow:'var(--cyan-glow)',         isText: true  },
     { title:'Data Status',    rawValue: 'UNVERIFIED',                           icon:'◉', color:'var(--green)',  glow:'rgba(16,185,129,0.12)',    isText: true  },
   ]
   return (
-    <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:16 }}>
+    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,210px),1fr))', gap:16 }}>
       {cards.map((c, i) => <MetricCard key={i} {...c} delay={i * 120} />)}
     </div>
   )
