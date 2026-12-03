@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 after(() => { axios.defaults.adapter = originalAdapter; delete globalThis.localStorage })
 
-function Harness({ filters = defaults, nav = 'home' }) {
+function Harness({ filters = defaults, nav = 'experimental' }) {
   result = useDashboardData(filters, nav)
   return React.createElement('span', null, result.dash.totalCrimes)
 }
@@ -159,4 +159,12 @@ test('browser response cache is bounded', () => {
   assert.equal(Object.keys(cache).length, 40)
   assert.ok(cache['key-59'])
   assert.equal(cache['key-0'], undefined)
+})
+
+test('official homepage does not request experimental analytics',()=>{
+  mount({nav:'home'})
+  assert.equal(requests.length,0)
+  assert.equal(result.refreshing,false)
+  assert.equal(result.live,false)
+  unmount()
 })
