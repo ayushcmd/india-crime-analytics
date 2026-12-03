@@ -2,7 +2,11 @@
 
 This PR does not replace the live dataset. It provides an immutable, local-only staging path for the separately published IPC/BNS and cybercrime references. Their categories overlap; never sum them. No rates or population values are inferred.
 
-From backend: `node src/scripts/stageReferences.js` validates both reference files and prints row counts, SHA-256 and collection names, without connecting. Explicit `--apply` only permits `mongodb://127.0.0.1:27017/crime-data-verified-staging` outside production. Each reference gets its own content-addressed collection, unique canonical index and manifest. Existing versions are not overwritten. A repeat import checks full row contents. A failed manifest write after rename can leave an unregistered collection; inspect manually, do not delete or overwrite automatically. This is intentionally not a production importer.
+From backend: `node src/scripts/stageReferences.js` validates three reference files and five separate source/measure collections and prints row counts, SHA-256 and collection names, without connecting. Explicit `--apply` only permits `mongodb://127.0.0.1:27017/crime-data-verified-staging` outside production. Each reference gets its own content-addressed collection, unique canonical index and manifest. Existing versions are not overwritten. A repeat import checks full row contents. A failed manifest write after rename can leave an unregistered collection; inspect manually, do not delete or overwrite automatically. This is intentionally not a production importer.
+
+## Local rollback rehearsal
+
+The disposable MongoDB integration test stages 612 source/measure/year rows (including overlapping editions and combined measures, not unique incidents). It rehearses an atomic compare-and-swap pointer change between two IPC reference editions, rejects stale revisions and other measures, and rolls back to the prior collection without deleting either version. This pointer is explicitly local and not consumed by the public API. It does not prove a production backup can be restored. The 2021–2023 IPC/SLL file is reconciled with the 2022–2024 IPC/BNS reference; original source archive bytes are still unavailable. SHA-256 is for bundled JSON, not original PDF.
 
 ## Maintainer release gate
 1. Inventory the actual deployed DB read-only with a least-privilege credential; record database/collection versions, row counts and provenance.
