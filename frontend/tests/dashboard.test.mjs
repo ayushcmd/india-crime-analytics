@@ -122,7 +122,7 @@ test('Records fetches detail on demand and never labels snapshot rows as raw rec
   assert.ok(request)
   assert.deepEqual(result.records, [])
   const records = [{ state: 'Delhi', year: 2025, category: 'Theft', count: 20, crimeRate: 2, population: 1000000, _id: 'real-record' }]
-  await act(async () => request.resolve({ data: records }))
+  await act(async () => request.resolve({ data: records, count:records.length,total:records.length,page:1,limit:500,hasMore:false }))
   assert.deepEqual(result.records, records)
   unmount()
 })

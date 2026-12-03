@@ -21,7 +21,7 @@ export function writeCache(key, entry) {
 }
 
 const record = row => row && typeof row.state === 'string' && typeof row.category === 'string'
-  && Number.isFinite(row.year) && Number.isFinite(row.count) && Number.isFinite(row.crimeRate)
+  && Number.isFinite(row.year) && Number.isFinite(row.count) && (row.crimeRate===null || Number.isFinite(row.crimeRate))
 
 export const validators = {
   dashboard: data => data && Number.isFinite(data.totalCrimes) && typeof data.topCategory === 'string' && typeof data.topState === 'string',
