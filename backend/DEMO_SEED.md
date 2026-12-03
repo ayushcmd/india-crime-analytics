@@ -1,0 +1,3 @@
+# Local synthetic demo
+
+`npm run seed` is a dry-run. `npm run seed -- --apply` writes only to `mongodb://127.0.0.1:27017/crime-data-demo` (local MongoDB). To view demo data locally, point the API's `MONGODB_URI` to that URI. Never point production to this database. Demo records are synthetic, deterministic, and not NCRB data. The old production database is not cleared or migrated. A staging collection is validated and atomically renamed into the disposable demo collection; failed staging leaves previous records intact. Run `node --test tests/demo-seed.test.js` after `npm ci`; actual MongoDB integration verification is still required.
