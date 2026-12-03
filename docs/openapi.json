@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "India Crime Intelligence API",
-    "version": "3.0.0",
-    "description": "Read-only experimental crime analytics. The general database is not independently verified; record sums may overlap. This contract includes the Phase 3 proposed changes; deploy those PRs first."
+    "version": "3.0.0-rc.1",
+    "description": "Experimental database analytics, with unverified overlapping record sums. Published reference datasets are bundled in the separate frontend, not served by these legacy database endpoints."
   },
   "servers": [
     {
@@ -896,6 +896,65 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "API release identifier",
+        "responses": {
+          "200": {
+            "description": "API identity and package version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message",
+                    "version"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/states/{stateId}": {
+      "get": {
+        "summary": "Current jurisdiction by legacy ID or registry code",
+        "parameters": [
+          {
+            "name": "stateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Jurisdiction",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
           }
         }
       }
