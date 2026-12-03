@@ -3,6 +3,7 @@ import {navigation,parseView,viewSearch} from '../data/navigation.js'
 import {usesExperimentalData} from '../data/referenceViews.js'
 import ResearchWorkspace from './ResearchWorkspace'
 import OfficialOverview from './OfficialOverview'
+import PublishedGeo from './PublishedGeo'
 import CyberExplorer from './CyberExplorer'
 import DataExport from './DataExport'
 import './intelligence.css'
@@ -93,6 +94,8 @@ export default function Dashboard() {
     switch (activeNav) {
       case 'home':
         return <OfficialOverview language={language} onExplore={()=>setActiveNav('experimental')}/>
+      case 'official-map':
+        return <PublishedGeo/>
       case 'experimental':
         return (
           <div style={{ display:'flex', flexDirection:'column', gap:24 }}>

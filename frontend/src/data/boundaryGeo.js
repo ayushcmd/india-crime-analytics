@@ -23,9 +23,12 @@ export function validateBoundaries(input){
     }
     const a=ring[0],b=ring.at(-1)
     if(a[0]!==b[0]||a[1]!==b[1])throw Error('Polygon rings must be closed')
+    let area=0
+    for(let i=1;i<ring.length;i++)area+=ring[i-1][0]*ring[i][1]-ring[i][0]*ring[i-1][1]
+    if(Math.abs(area)<1e-12)throw Error('Degenerate polygon ring')
    }
   }
-  return {id:p.id,name:p.name,state:p.state,polygons}
+  return {id:p.id,name:p.name,state:p.state,stateCode:p.stateCode,polygons}
  })
  return {meta,features}
 }
