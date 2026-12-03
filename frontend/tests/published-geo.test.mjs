@@ -11,6 +11,9 @@ test('registry covers every published jurisdiction exactly once',()=>{
  assert.equal(resolveState('Orissa','21').name,'Odisha')
  assert.equal(resolveState('Delhi','10'),null)
  assert.equal(resolveState('Daman & Diu'),null)
+ assert.equal(resolveState('The Dadra and Nagar Haveli and Daman and Diu','38').code,'38')
+ assert.equal(resolveState('Dadra & Nagar Haveli and Daman & Diu','26'),null)
+ assert.equal(resolveState('Tamilnadu','33').name,'Tamil Nadu')
 })
 test('published joins reject conflicting, duplicate and incompatible features',()=>{
  const b={meta:{level:'state',year:2024},features:[{id:'a',name:'Bihar',stateCode:'10'},{id:'b',name:'Delhi',stateCode:'10'},{id:'c',name:'Orissa'},{id:'d',name:'Odisha'}]}
