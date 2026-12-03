@@ -1,0 +1,3 @@
+# Hindi UI coverage
+
+The navigation shell, published overview, cybercrime controls and explanations, literacy reference, official news directory, offline status and cybercrime report download controls support Hindi. All 36 state/UT display labels are translated while original dataset identifiers and select values remain stable. Language switching does not change numeric observations. Research tools, GIS, experimental charts and generated report documents remain partly or entirely English and are explicitly disclosed. Independent Hindi editorial review and full translation coverage are still required. No data values, source URLs or report schemas changed.

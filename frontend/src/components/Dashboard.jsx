@@ -154,17 +154,17 @@ export default function Dashboard() {
         )
 
       case 'correlation':
-        return <Card title="LITERACY REFERENCE" icon="∿" badge="PLFS 2023–24"><LiteracyCorrelation data={comparison} /></Card>
+        return <Card title={t("LITERACY REFERENCE","साक्षरता संदर्भ")} icon="∿" badge="PLFS 2023–24"><LiteracyCorrelation language={language} /></Card>
 
       case 'categories':
         return <Card title="CATEGORY BREAKDOWN" icon="◉"><CategoryDistribution data={crimes} /></Card>
 
       case 'cyber':
-        return <Card title="CYBERCRIME EXPLORER" icon="⌘"><CyberExplorer language={language} /></Card>
+        return <Card title={t("CYBERCRIME EXPLORER","साइबर अपराध विश्लेषण")} icon="⌘"><CyberExplorer language={language} /></Card>
       case 'research':
         return <Card title="RESEARCH WORKSPACE" icon="◇"><ResearchWorkspace /></Card>
       case 'news':
-        return <Card title="OFFICIAL NEWS SOURCES" icon="⊗"><NewsFeed filters={filters} /></Card>
+        return <Card title={t("OFFICIAL NEWS SOURCES","आधिकारिक समाचार स्रोत")} icon="⊗"><NewsFeed language={language} /></Card>
 
       case 'records':
         return (
@@ -201,7 +201,7 @@ export default function Dashboard() {
           </div>)}
         </nav>
         <small>{t('Published references + experimental analytics','प्रकाशित संदर्भ और प्रायोगिक विश्लेषण')}</small>
-        {language==='hi'&&<small>नेविगेशन का हिन्दी अनुवाद उपलब्ध है; कुछ चार्ट अंग्रेज़ी में हैं।</small>}
+        {language==='hi'&&<small>मुख्य प्रकाशित आँकड़े हिन्दी में उपलब्ध हैं; शोध उपकरण, मानचित्र, प्रायोगिक चार्ट और डाउनलोड की गई रिपोर्ट आंशिक या पूर्णतः अंग्रेज़ी में हैं।</small>}
       </aside>
       <main ref={mainRef} id="main-content" className="intel-main" tabIndex={-1}>
         <header><p style={{color:'var(--text-muted)',fontSize:13}}>{t('INDIA','भारत')} / {experimental?t('ANALYTICS','विश्लेषण')+' / '+filters.year:t('REFERENCE / RESEARCH','संदर्भ / शोध')}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
@@ -215,7 +215,7 @@ export default function Dashboard() {
         <Filters filters={filters} setFilters={setFilters}/>
         </>}
         {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
-        <OfflineStatus/>
+        <OfflineStatus language={language}/>
         {renderContent()}
         <footer className="intel-footer">India Crime Intelligence · {experimental?t('Experimental data','प्रायोगिक डेटा'):t('Published references and research','प्रकाशित संदर्भ और शोध')} · v3</footer>
       </main>
