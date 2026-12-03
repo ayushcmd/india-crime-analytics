@@ -1,0 +1,357 @@
+{
+  "version": "mha-ls332-2026-07-21",
+  "source": {
+    "url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU332_IPwQN0.pdf?source=lsapps",
+    "publisher": "Ministry of Home Affairs, Lok Sabha",
+    "published": "2026-07-21",
+    "reference": "Unstarred Question 332, Annexure I, page 3; NCRB Crime in India",
+    "measure": "Cases registered under cognizable IPC/BNS crimes",
+    "unit": "cases"
+  },
+  "years": [
+    2022,
+    2023,
+    2024
+  ],
+  "national": [
+    3561379,
+    3763102,
+    3544608
+  ],
+  "stateTotals": [
+    3226710,
+    3405202,
+    3237924
+  ],
+  "utTotals": [
+    334669,
+    357900,
+    306684
+  ],
+  "states": [
+    {
+      "name": "Andhra Pradesh",
+      "type": "state",
+      "counts": [
+        158547,
+        153867,
+        116076
+      ]
+    },
+    {
+      "name": "Arunachal Pradesh",
+      "type": "state",
+      "counts": [
+        2308,
+        2505,
+        2479
+      ]
+    },
+    {
+      "name": "Assam",
+      "type": "state",
+      "counts": [
+        59315,
+        49884,
+        39816
+      ]
+    },
+    {
+      "name": "Bihar",
+      "type": "state",
+      "counts": [
+        211079,
+        231627,
+        238753
+      ]
+    },
+    {
+      "name": "Chhattisgarh",
+      "type": "state",
+      "counts": [
+        73822,
+        67961,
+        72410
+      ]
+    },
+    {
+      "name": "Goa",
+      "type": "state",
+      "counts": [
+        2711,
+        2094,
+        2121
+      ]
+    },
+    {
+      "name": "Gujarat",
+      "type": "state",
+      "counts": [
+        134600,
+        170657,
+        165419
+      ]
+    },
+    {
+      "name": "Haryana",
+      "type": "state",
+      "counts": [
+        125435,
+        129294,
+        113101
+      ]
+    },
+    {
+      "name": "Himachal Pradesh",
+      "type": "state",
+      "counts": [
+        13231,
+        13505,
+        12071
+      ]
+    },
+    {
+      "name": "Jharkhand",
+      "type": "state",
+      "counts": [
+        48726,
+        50187,
+        47250
+      ]
+    },
+    {
+      "name": "Karnataka",
+      "type": "state",
+      "counts": [
+        129461,
+        148648,
+        138784
+      ]
+    },
+    {
+      "name": "Kerala",
+      "type": "state",
+      "counts": [
+        235858,
+        258538,
+        184528
+      ]
+    },
+    {
+      "name": "Madhya Pradesh",
+      "type": "state",
+      "counts": [
+        298578,
+        297689,
+        282874
+      ]
+    },
+    {
+      "name": "Maharashtra",
+      "type": "state",
+      "counts": [
+        374038,
+        385623,
+        383044
+      ]
+    },
+    {
+      "name": "Manipur",
+      "type": "state",
+      "counts": [
+        3029,
+        19192,
+        4572
+      ]
+    },
+    {
+      "name": "Meghalaya",
+      "type": "state",
+      "counts": [
+        2914,
+        2730,
+        3233
+      ]
+    },
+    {
+      "name": "Mizoram",
+      "type": "state",
+      "counts": [
+        3587,
+        3281,
+        2701
+      ]
+    },
+    {
+      "name": "Nagaland",
+      "type": "state",
+      "counts": [
+        1008,
+        1050,
+        802
+      ]
+    },
+    {
+      "name": "Odisha",
+      "type": "state",
+      "counts": [
+        143414,
+        170022,
+        171193
+      ]
+    },
+    {
+      "name": "Punjab",
+      "type": "state",
+      "counts": [
+        43738,
+        44872,
+        47677
+      ]
+    },
+    {
+      "name": "Rajasthan",
+      "type": "state",
+      "counts": [
+        236090,
+        234985,
+        213352
+      ]
+    },
+    {
+      "name": "Sikkim",
+      "type": "state",
+      "counts": [
+        549,
+        511,
+        507
+      ]
+    },
+    {
+      "name": "Tamil Nadu",
+      "type": "state",
+      "counts": [
+        193913,
+        203804,
+        197149
+      ]
+    },
+    {
+      "name": "Telangana",
+      "type": "state",
+      "counts": [
+        151849,
+        156737,
+        190704
+      ]
+    },
+    {
+      "name": "Tripura",
+      "type": "state",
+      "counts": [
+        3653,
+        3814,
+        2994
+      ]
+    },
+    {
+      "name": "Uttar Pradesh",
+      "type": "state",
+      "counts": [
+        401787,
+        428794,
+        430552
+      ]
+    },
+    {
+      "name": "Uttarakhand",
+      "type": "state",
+      "counts": [
+        16967,
+        17094,
+        15853
+      ]
+    },
+    {
+      "name": "West Bengal",
+      "type": "state",
+      "counts": [
+        156503,
+        156237,
+        157909
+      ]
+    },
+    {
+      "name": "Andaman & Nicobar Islands",
+      "type": "union territory",
+      "counts": [
+        460,
+        587,
+        522
+      ]
+    },
+    {
+      "name": "Chandigarh",
+      "type": "union territory",
+      "counts": [
+        2941,
+        3285,
+        3621
+      ]
+    },
+    {
+      "name": "Dadra & Nagar Haveli and Daman & Diu",
+      "type": "union territory",
+      "counts": [
+        1184,
+        761,
+        540
+      ]
+    },
+    {
+      "name": "Delhi",
+      "type": "union territory",
+      "counts": [
+        300429,
+        324257,
+        275402
+      ]
+    },
+    {
+      "name": "Jammu & Kashmir",
+      "type": "union territory",
+      "counts": [
+        25915,
+        25127,
+        22577
+      ]
+    },
+    {
+      "name": "Ladakh",
+      "type": "union territory",
+      "counts": [
+        439,
+        459,
+        460
+      ]
+    },
+    {
+      "name": "Lakshadweep",
+      "type": "union territory",
+      "counts": [
+        64,
+        76,
+        47
+      ]
+    },
+    {
+      "name": "Puducherry",
+      "type": "union territory",
+      "counts": [
+        3237,
+        3348,
+        3515
+      ]
+    }
+  ]
+}

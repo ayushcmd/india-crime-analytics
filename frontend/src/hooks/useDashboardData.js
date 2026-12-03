@@ -63,11 +63,11 @@ export default function useDashboardData(filters, activeNav) {
   const state = filters.state === 'all' ? undefined : filters.state
   const category = filters.category === 'all' ? undefined : filters.category
   const needsCrimes = ['calendar', 'comparator', 'categories', 'records'].includes(activeNav)
-  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, online, retry)
-  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, online, retry)
-  const trends = useResource('trends', { state, category }, fallback.trends, online, retry)
+  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, online&&activeNav!=='home', retry)
+  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, online&&activeNav!=='home', retry)
+  const trends = useResource('trends', { state, category }, fallback.trends, online&&activeNav!=='home', retry)
   const crimes = useResource('crimes', { year, state, category }, fallback.crimes, online&&needsCrimes, retry)
-  const visible = activeNav === 'home' ? [dashboard, comparison]
+  const visible = activeNav === 'experimental' ? [dashboard, comparison]
     : activeNav === 'overview' ? [dashboard, comparison, trends]
     : activeNav === 'trends' ? [trends] : needsCrimes ? [crimes] : [comparison]
   return {
