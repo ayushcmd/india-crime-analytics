@@ -44,6 +44,27 @@ test('desktop/mobile official overview, research export and offline shell',{time
   assert.equal(await page.getByRole('button',{name:'Helplines / सहायता',exact:true}).getAttribute('aria-expanded'),'false');
   assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Helplines / सहायता');
   await page.getByText('35,44,608',{exact:true}).first().waitFor();
+  await page.getByRole('button',{name:/^Select reporting year 2023/}).click();
+  assert.equal(await page.getByLabel('Reporting year',{exact:true}).inputValue(),'2023');
+  await page.locator('.ov-kpi-primary').getByText('37,63,102',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await page.getByLabel('Search jurisdictions',{exact:true}).fill('Bihar');
+  assert.equal(await page.locator('.ov-table tbody tr').count(),1);
+  await page.locator('.ov-table tbody').getByRole('button',{name:'Bihar',exact:true}).click();
+  assert.equal(await page.getByLabel('Jurisdiction',{exact:true}).inputValue(),'Bihar');
+  await page.locator('.ov-kpi-primary').getByText('2,38,753',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await page.getByLabel('Search jurisdictions',{exact:true}).fill('not-a-jurisdiction');
+  await page.getByText('No matching jurisdiction. Try a different name.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await fs.mkdir('browser-artifacts',{recursive:true});
+  await page.screenshot({path:'browser-artifacts/overview-desktop.png',fullPage:true,animations:'disabled'});
+  for(const width of [390,320]){
+   await page.setViewportSize({width,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Overview overflows at '+width);
+   if(width===390)await page.screenshot({path:'browser-artifacts/overview-mobile.png',fullPage:true,animations:'disabled'});
+  }
+  await page.setViewportSize({width:1280,height:900});
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('Navigation language',{exact:true}).selectOption('hi');

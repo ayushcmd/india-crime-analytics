@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import {navigation,parseView,viewSearch} from '../data/navigation.js'
 import {usesExperimentalData} from '../data/referenceViews.js'
 import OfficialOverview from './OfficialOverview'
+import NavIcon from './NavIcon'
 import './intelligence.css'
 import OfflineStatus from './OfflineStatus'
 import {filtersFromSearch,filterSearch} from '../data/filterState.js'
@@ -110,7 +111,7 @@ export default function Dashboard() {
   const renderContent = () => {
     switch (activeNav) {
       case 'home':
-        return <OfficialOverview language={language} onExplore={()=>navigate('experimental')}/>
+        return <OfficialOverview language={language} onExplore={()=>navigate('experimental')} onGeography={()=>navigate('official-map')} onCyber={()=>navigate('cyber')} onResearch={()=>navigate('research')}/>
       case 'official-map':
         return <PublishedGeo/>
       case 'experimental':
@@ -204,14 +205,14 @@ export default function Dashboard() {
         <nav id="intel-navigation" className="intel-nav" aria-label={t("Dashboard sections","डैशबोर्ड के अनुभाग")} data-collapsed={collapsed}>
           {[false,true].map(isExperimental=><div className="intel-nav-group" key={String(isExperimental)}>
             <h2>{isExperimental?t('Experimental analytics','प्रायोगिक विश्लेषण'):t('Published data & research','प्रकाशित डेटा और शोध')}</h2>
-            {navigation.filter(n=>usesExperimentalData(n.id)===isExperimental).map(n=><button key={n.id} aria-current={activeNav===n.id?'page':undefined} onClick={()=>navigate(n.id)}><span aria-hidden="true">{n.icon}</span>{n[language]}</button>)}
+            {navigation.filter(n=>usesExperimentalData(n.id)===isExperimental).map(n=><button key={n.id} aria-current={activeNav===n.id?'page':undefined} onClick={()=>navigate(n.id)}><NavIcon id={n.id}/><span>{n[language]}</span></button>)}
           </div>)}
         </nav>
         <small>{t('Published references + experimental analytics','प्रकाशित संदर्भ और प्रायोगिक विश्लेषण')}</small>
         {language==='hi'&&<small>मुख्य प्रकाशित आँकड़े हिन्दी में उपलब्ध हैं; शोध उपकरण, मानचित्र, प्रायोगिक चार्ट और डाउनलोड की गई रिपोर्ट आंशिक या पूर्णतः अंग्रेज़ी में हैं।</small>}
       </aside>
       <main ref={mainRef} id="main-content" className="intel-main" tabIndex={-1}>
-        <header><p style={{color:'var(--text-muted)',fontSize:13}}>{t('INDIA','भारत')} / {experimental?t('ANALYTICS','विश्लेषण')+' / '+filters.year:t('REFERENCE / RESEARCH','संदर्भ / शोध')}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
+        <header className="intel-page-header"><div><p className="intel-breadcrumb">{t('INDIA','भारत')} / {experimental?t('ANALYTICS','विश्लेषण')+' / '+filters.year:t('REFERENCE / RESEARCH','संदर्भ / शोध')}</p><h1 className="intel-page-title">{selected[language]}</h1></div><span className={experimental?"intel-view-type intel-view-experimental":"intel-view-type"}>{experimental?t("Experimental data","प्रायोगिक डेटा"):t("Published data & research","प्रकाशित डेटा और शोध")}</span></header>
         {experimental&&<>
         <div role="status" className="intel-status">
           <span>{live?'Live response':'Saved data'} · {new Date(fetchedAt).toLocaleString('en-IN')}</span>
