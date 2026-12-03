@@ -29,6 +29,15 @@ test('desktop/mobile official overview, research export and offline shell',{time
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Skip to content');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'main-content');
+  await page.getByRole('button',{name:'Helplines / सहायता',exact:true}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'public-helplines');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('button',{name:'Helplines / सहायता',exact:true}).getAttribute('aria-expanded'),'false');
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Helplines / सहायता');
   await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
@@ -68,7 +77,11 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await context.setOffline(false);
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByRole('button',{name:'Menu',exact:true}).getAttribute('aria-expanded'),'false');
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
   await page.getByRole('button',{name:'Research lab',exact:false}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'main-content');
   await page.getByText('Annual trend research',{exact:true}).waitFor();
   await page.getByText(/Forecast withheld/).waitFor();
   assert.deepEqual(legacyRequests,[]);
