@@ -97,6 +97,12 @@ test('desktop/mobile official overview, research export and offline shell',{time
   assert.equal(report.rows.length,5);
   assert.equal(report.geography,'Bihar');assert.equal(report.selectedCount,6380);
   await page.getByRole('button',{name:'Official overview',exact:false}).click();
+  await page.locator('.ov-kpi-primary').getByText('1,21,875',{exact:true}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('overview-state'),'Bihar');
+  assert.equal(new URL(page.url()).searchParams.get('overview-measure'),'sll');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('.ov-kpi-primary').getByText('1,21,875',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
   const cached=await page.evaluate(async()=>{

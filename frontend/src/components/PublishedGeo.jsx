@@ -1,9 +1,12 @@
 import React,{useState,useMemo,useRef} from 'react'
+import {usePublishedScope} from '../hooks/usePublishedScope.js'
 import data from '../data/official-ipc-bns.json'
 import {validateBoundaries,projectBoundaries} from '../data/boundaryGeo.js'
 import {joinPublishedBoundaries} from '../data/publishedGeo.js'
 export default function PublishedGeo(){
- const [year,setYear]=useState(2024),[boundary,setBoundary]=useState(null),[error,setError]=useState(''),[parent,setParent]=useState('all')
+ const [{year},updateScope]=usePublishedScope('map')
+ const setYear=year=>updateScope({year})
+ const [boundary,setBoundary]=useState(null),[error,setError]=useState(''),[parent,setParent]=useState('all')
  const token=useRef(0)
  const rows=useMemo(()=>data.states.map(s=>({name:s.name,count:s.counts[data.years.indexOf(year)]})),[year])
  async function load(file){
