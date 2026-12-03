@@ -42,3 +42,22 @@ export function isCrimePage(value: unknown): value is CrimePage {
     && count(value.limit) && value.limit > 0 && value.limit <= 500 && typeof value.hasMore === 'boolean'
     && Array.isArray(value.data) && value.data.every(isCrimeRecord) && value.count === value.data.length && value.count <= value.limit && value.count <= value.total
 }
+
+function rate(value:unknown):value is number|null {
+ return value===null || (typeof value==='number' && Number.isFinite(value) && value>=0)
+}
+export function isDashboardSummary(value:unknown):value is DashboardSummary {
+ return object(value)&&count(value.totalCrimes)&&text(value.topCategory)&&text(value.topState)
+}
+export function isTrendRow(value:unknown):value is TrendRow {
+ return object(value)&&object(value._id)&&count(value._id.year)&&value._id.year>=1900&&value._id.year<=2100&&text(value._id.category)&&count(value.total)
+}
+export function isStateComparison(value:unknown):value is StateComparison {
+ return object(value)&&text(value._id)&&count(value.total)&&rate(value.avgRate)&&value.rateMethod==='single-record-population-v1'
+}
+export const responseValidators={
+ dashboard:isDashboardSummary,
+ crimes:(value:unknown):value is CrimeRecord[]=>Array.isArray(value)&&value.every(isCrimeRecord),
+ trends:(value:unknown):value is TrendRow[]=>Array.isArray(value)&&value.every(isTrendRow),
+ comparison:(value:unknown):value is StateComparison[]=>Array.isArray(value)&&value.every(isStateComparison)
+}
