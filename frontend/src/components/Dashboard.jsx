@@ -246,7 +246,7 @@ export default function Dashboard() {
             <span style={{ fontFamily:'var(--font-mono)', fontSize:11, color:'var(--accent)', border:'1px solid var(--accent)', borderRadius:4, padding:'4px 10px', marginBottom:8, letterSpacing:1 }}>FY {filters.year}</span>
           </div>
           <p style={{ color:'var(--text-muted)', fontSize:12, marginTop:6, fontFamily:'var(--font-mono)', letterSpacing:0.5 }}>
-            Comprehensive crime data analysis across all Indian states · Source: NCRB
+            Experimental crime analytics · Dataset source not independently verified
           </p>
         </div>
        
@@ -260,6 +260,11 @@ export default function Dashboard() {
           </>}
         </div>
 
+        <aside aria-label="Dataset provenance" style={{border:"1px solid var(--accent)",borderRadius:8,padding:14,color:"var(--text-primary)",background:"var(--bg-surface)"}}>
+          <strong>Data verification pending</strong>
+          <p>Live and saved figures may include synthetic or otherwise unverified records. Do not treat them as official NCRB statistics or use them to assess actual safety.</p>
+        </aside>
+
         {renderContent()}
 
       </main>
@@ -268,7 +273,7 @@ export default function Dashboard() {
       <HelplinePopup />
 
       <footer style={{ borderTop:'1px solid var(--border)', padding:'20px 24px', maxWidth:1440, margin:'0 auto', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1 }}>INDIA CRIME ANALYTICS · NCRB · 2018–2025</p>
+        <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1 }}>INDIA CRIME ANALYTICS · UNVERIFIED DATA</p>
       </footer>
     </div>
   )
