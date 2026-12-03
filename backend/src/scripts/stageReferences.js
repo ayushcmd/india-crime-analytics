@@ -2,6 +2,7 @@
 const {readFile}=require('node:fs/promises');
 const {createHash,randomUUID}=require('node:crypto');
 const path=require('node:path');
+const {KEY,referenceValidator}=require('../config/referenceValidation');
 const URI='mongodb://127.0.0.1:27017/crime-data-verified-staging';
 const DB='crime-data-verified-staging';
 const sources=[
@@ -68,12 +69,14 @@ async function stageReference(db,ref){
  }
  if((await db.listCollections({name:ref.collection}).toArray()).length)throw Error('Unregistered collection exists; inspect manually, never overwrite');
  const temp='reference_tmp_'+randomUUID().replaceAll('-','');
- const stage=await db.createCollection(temp);
+ const stage=await db.createCollection(temp,{validator:referenceValidator(ref),validationLevel:'strict',validationAction:'error'});
  try{
-  await stage.createIndex({state:1,year:1,measure:1,datasetVersion:1},{unique:true});
+  await stage.createIndex(KEY,{unique:true});
   await stage.createIndex({year:1,state:1});
   await stage.insertMany(ref.rows.map(r=>({...r})),{ordered:true});
   if(await stage.countDocuments()!==ref.rows.length)throw Error('Staging count mismatch');
+  const stored=(await stage.find({},{projection:{_id:0}}).toArray()).sort((a,b)=>a.year-b.year||a.state.localeCompare(b.state));
+  if(JSON.stringify(stored)!==JSON.stringify(ref.rows))throw Error('Staging contents differ');
   await stage.rename(ref.collection,{dropTarget:false});
   await db.collection('reference_manifests').insertOne({_id:ref.collection,sha256:ref.sha256,rows:ref.rows.length,datasetVersion:ref.spec.version,measure:ref.spec.measure,stagedAt:new Date(),status:'staged-not-published'});
   return 'staged';
