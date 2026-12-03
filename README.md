@@ -1,97 +1,75 @@
-# India Crime Analytics
+# India Crime Intelligence
 
-An experimental crime analytics dashboard for India. **Current dataset provenance is unverified; do not use these figures as official crime statistics.**
+An open-source experimental platform for exploring recorded crime data in India. React/Vite frontend, Express/MongoDB API, Python staging validation and optional Groq research assistant.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel_(Frontend)%20%2B%20Render_(Backend)-000000?style=flat-square&logo=vercel&logoColor=white)](https://india-crime-analytics.vercel.app)
-[![GitHub](https://img.shields.io/badge/GitHub-ayushcmd-181717?style=flat-square&logo=github)](https://github.com/ayushcmd/india-crime-analytics)
+**Data status:** The general dashboard database and bundled historical snapshot are not independently reconciled with NCRB tables. Synthetic demo data is separate and must never be used as official statistics. The Phase 3 official cybercrime and other research references are separate, explicitly sourced datasets; their verification does not authenticate the rest of the application.
 
-![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
-![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=black)
+[Live application](https://india-crime-analytics.vercel.app) · [Issues](https://github.com/ayushcmd/india-crime-analytics/issues) · [Pull requests](https://github.com/ayushcmd/india-crime-analytics/pulls)
 
-> Backend is currently deployed on **Render** (may cold-start on first request). Planned migration to **Railway/Fly.io** for always-on performance.
+## Run locally
 
----
+Requirements: Node 24 LTS (see [runtime notes](RUNTIME.md)), npm, a local MongoDB instance, and Python 3.12 for dataset validation.
 
-## Overview
-
-A prototype for exploring crime analytics and visualizations. Current sample and API data are not yet independently reconciled with official source tables. Not suitable for research, reporting or policy decisions until that verification is complete.
-
----
-
-## Features
-
-### Interactive Home Map
-An SVG map of India where every state is color-coded by crime risk level — green for safe, cyan for moderate, orange for concerning, red for high risk. Hover over any state to see its crime count and risk label. Uses the current unverified dataset and illustrative risk indicators; these are not validated safety measures.
-
-### 11 Analytics Modules
-
-| Module | What it does |
-|--------|-------------|
-| Home | India crime risk map with state-level color coding |
-| States | State intensity rankings with severity labels |
-| Trends | Year-over-year crime trends across categories |
-| Report Card | Safety grades for every state |
-| Compare | Side-by-side state comparison |
-| Calendar | Prototype calendar; no verified monthly observations available |
-| Literacy | Crime rate vs literacy rate correlation |
-| Categories | Filter and explore by crime type |
-| News | Curated crime news feed |
-| Records | Searchable raw data table |
-
-### AI Chatbot
-Natural language Q&A powered by GROQ. Ask anything — *"Which state had the most kidnappings in 2023?"* — and get a response in under a second.
-
-### Emergency Helplines
-A persistent bottom-left popup with verified helpline numbers across 6 categories — Police, Women Safety, Child Safety, Cyber Crime, Anti-Corruption, and Drug Abuse. One-click copy for any number.
-
-### Literacy Correlation *(Standout)*
-Most crime dashboards stop at counts. This one overlays literacy rate data with crime rate data per state — surfacing whether education correlates with safety. You won't find this on any other Indian crime platform.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | React.js |
-| Charts | Recharts / Chart.js |
-| Backend | Node.js + Express |
-| Database | MongoDB Atlas |
-| AI | GROQ API |
-| Data Pipeline | Python |
-| Deploy | Vercel (frontend) + Render (backend, temporary) |
-
----
-
-## Project Structure
-
-```
-india-crime-analytics/
-├── frontend/
-│   └── src/
-│       └── components/     # All UI modules
-├── backend/
-│   ├── routes/             # API endpoints
-│   └── models/             # MongoDB schemas
-├── data-processing/        # Prototype Python data processing
-└── README.md
+```sh
+cd backend
+npm ci
+# Create backend/.env from the variables described below.
+npm start
 ```
 
----
+In a separate terminal:
 
-## Data Source
+```sh
+cd frontend
+npm ci
+# Set VITE_API_URL=http://localhost:5000 in frontend/.env.local
+npm run dev
+```
 
-The repository contains synthetic seed records, a sample Python scraper, and a dashboard snapshot captured from the public API. Capture from an API does not establish original provenance. Current production database contents have not been independently verified.
+Backend environment variables (never commit secrets):
+- `MONGODB_URI`: local or approved database connection.
+- `PORT`: defaults to 5000.
+- `CORS_ORIGINS`: comma-separated approved origins.
+- `GROQ_API_KEY`: optional research assistant provider key.
+- `GROQ_MODEL`: provider-supported model, default `openai/gpt-oss-120b`.
 
-- The displayed 2018–2025 range is prototype coverage, not confirmed NCRB coverage.
-- No unverified record should be presented as an official statistic.
-- Intended official sources: [NCRB](https://www.ncrb.gov.in/) and [Government open data NCRB catalogue](https://data.gov.in/ministrydepartment/National%20Crime%20Records%20Bureau%20%28NCRB%29).
-- See [data verification plan](data-processing/PROVENANCE.md). The actual data replacement is tracked in issue #4.
+Local synthetic demo: `cd backend && npm run seed` is a dry run; `npm run seed -- --apply` explicitly replaces only the isolated local `crime-data-demo` database. See [demo safety](backend/DEMO_SEED.md). Never use that database in production.
 
----
+## Tests
 
-Built by [Ayush](https://github.com/ayushcmd)
+```sh
+cd backend && npm ci && node --test tests/*.test.js
+# from repository root:
+cd frontend && npm ci && npm test && npm run build
+# from repository root:
+cd data-processing && python -m unittest test_validate_dataset.py
+```
+
+The MongoDB integration job runs in CI on a disposable service. The frontend contract typecheck is documented in [TYPE_CONTRACTS.md](frontend/TYPE_CONTRACTS.md). Check all GitHub Actions jobs before merging.
+
+## Architecture
+
+- `frontend/src/components`: dashboard, charts, filters and research UI.
+- `frontend/src/data`: bundled snapshot, validation, filters, response cache and reference data.
+- `backend/src/routes`: read-only crimes, states, analytics and AI routes.
+- `backend/src/config`, `middleware`: query safety, validation, caching and data helpers.
+- `data-processing`: offline reconciliation tools and source-provenance plan.
+- `.github/workflows`: build, unit tests, integration tests, data quality and strict contracts.
+
+## Data methodology
+
+See [methodology](docs/METHODOLOGY.md), [dataset validation](data-processing/VALIDATION.md) and [provenance migration](data-processing/PROVENANCE.md). Source publication date, reporting year and retrieval date are different concepts. Missing values are not zeros. Counts are record sums, potentially overlapping categories. Reported cases do not establish actual safety.
+
+## API
+
+See [OpenAPI specification](docs/openapi.json) for the core public endpoints, including Phase 3 additions. `GET /api/crimes?page=1&limit=250&year=2024` returns a bounded page; clients must iterate pages. `/health` checks process liveness; `/ready` checks database connectivity. See [pagination](backend/PAGINATION.md) and [public API security](backend/PUBLIC_API_SECURITY.md).
+
+## v3 release scope
+
+See [release notes](docs/RELEASE_V3.md). Phase 3 PRs must be merged and deployed before those features are available. The official data migration, authoritative GIS archive, full translations, deeper justice and socioeconomic datasets, dependency major upgrades and live provider validation remain outstanding.
+
+## Contributing
+
+Create a branch for one scoped change. Add regression tests, link the issue, describe sources and limitations, and open a PR. Do not seed or migrate production in tests. Use staging and an approved backup/rollback plan for any production dataset change.
+
+License: MIT (see repository license).
