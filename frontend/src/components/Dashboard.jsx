@@ -1,4 +1,9 @@
 import React, { useEffect, useState } from 'react'
+import {navigation,parseView,viewSearch} from '../data/navigation.js'
+import ResearchWorkspace from './ResearchWorkspace'
+import CyberExplorer from './CyberExplorer'
+import DataExport from './DataExport'
+import './intelligence.css'
 import {filtersFromSearch,filterSearch} from '../data/filterState.js'
 import useDashboardData from '../hooks/useDashboardData'
 import Filters from './Filters'
@@ -15,22 +20,9 @@ import StateComparator from './StateComparator'
 import NewsFeed from './NewsFeed'
 import AIChatBot from './AIChatBot'
 import HelplinePopup from './HelplinePopup'
-import IndiaMapBackground from './IndiaMapBackground'
 import HomeMap from './HomeMap'
 
 
-const NAV_SECTIONS = [
-  { id:'home',        label:'Home',        icon:'⌂' },
-  { id:'heatmap',     label:'States',     icon:'▲' },
-  { id:'trends',      label:'Trends',      icon:'↗' },
-  { id:'reportcard',  label:'Report Card', icon:'◎' },
-  { id:'comparator',  label:'Compare',     icon:'⇄' },
-  { id:'calendar',    label:'Annual counts',    icon:'▦' },
-  { id:'correlation', label:'Literacy',    icon:'∿' },
-  { id:'categories',  label:'Categories',  icon:'◉' },
-  { id:'news',        label:'News',        icon:'⊗' },
-  { id:'records',     label:'Records',     icon:'⊞' },
-]
 
 function Card({ id, title, icon, children, className='', badge }) {
   return (
@@ -79,14 +71,18 @@ function QuickStats({ crimes }) {
 }
 
 export default function Dashboard() {
-  const [activeNav,  setActiveNav]  = useState('home')
+  const [activeNav,setActiveNav]=useState(()=>parseView(window.location.search))
+  const [collapsed,setCollapsed]=useState(true)
+  const [language,setLanguage]=useState(()=>{try{return localStorage.getItem('intel-language')==='hi'?'hi':'en'}catch{return 'en'}})
+  useEffect(()=>{try{localStorage.setItem('intel-language',language)}catch{}},[language])
+  const t=(en,hi)=>language==='hi'?hi:en
   const [filters,setFilters]=useState(()=>filtersFromSearch(window.location.search))
   useEffect(()=>{
-    const onPop=()=>setFilters(filtersFromSearch(window.location.search))
+    const onPop=()=>{setFilters(filtersFromSearch(window.location.search));setActiveNav(parseView(window.location.search))}
     window.addEventListener('popstate',onPop)
     return ()=>window.removeEventListener('popstate',onPop)
   },[])
-  useEffect(()=>{window.history.replaceState(window.history.state,'',window.location.pathname+'?'+filterSearch(filters,window.location.search)+window.location.hash)},[filters])
+  useEffect(()=>{window.history.replaceState(window.history.state,'',window.location.pathname+'?'+viewSearch(filterSearch(filters,window.location.search),activeNav)+window.location.hash)},[filters,activeNav])
   const { dash, crimes, records, trends, comparison, refreshing, failed, live, fetchedAt, retry } = useDashboardData(filters, activeNav)
   const mapComparison = comparison.map(row => ({ ...row, state: row._id, totalCrimes: row.total }))
 
@@ -129,7 +125,7 @@ export default function Dashboard() {
 
       case 'calendar':
         return (
-          <div style={{ display:'grid', gridTemplateColumns:'2fr 1fr', gap:20 }}>
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap:20 }}>
             <Card title="ANNUAL CRIME COUNTS" icon="▦" badge={`FY ${filters.year}`}>
               <CrimeCalendar crimes={crimes} filters={filters} />
             </Card>
@@ -140,17 +136,22 @@ export default function Dashboard() {
         )
 
       case 'correlation':
-        return <Card title="CRIME vs LITERACY CORRELATION" icon="∿" badge="SELECTED SCOPE"><LiteracyCorrelation data={comparison} /></Card>
+        return <Card title="LITERACY REFERENCE" icon="∿" badge="PLFS 2023–24"><LiteracyCorrelation data={comparison} /></Card>
 
       case 'categories':
         return <Card title="CATEGORY BREAKDOWN" icon="◉"><CategoryDistribution data={crimes} /></Card>
 
+      case 'cyber':
+        return <Card title="CYBERCRIME EXPLORER" icon="⌘"><CyberExplorer filters={filters} /></Card>
+      case 'research':
+        return <Card title="RESEARCH WORKSPACE" icon="◇"><ResearchWorkspace filters={filters} /></Card>
       case 'news':
         return <Card title="OFFICIAL NEWS SOURCES" icon="⊗"><NewsFeed filters={filters} /></Card>
 
       case 'records':
         return (
           <Card title="ALL RECORDS" icon="⊞" badge={`${records.length.toLocaleString()} ENTRIES`}>
+            <DataExport records={records} filters={filters} live={live} refreshing={refreshing} failed={failed} fetchedAt={fetchedAt} />
             {records.length > 0 ? <DataTable data={records} /> : (
               <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:12 }}>
                 {refreshing ? 'Fetching detailed records. Analytics remain available in the other tabs.' : failed ? 'Detailed records are unavailable. Retry the connection above.' : 'No records match these filters.'}
@@ -164,124 +165,37 @@ export default function Dashboard() {
     }
   }
 
+  const selected=navigation.find(n=>n.id===activeNav)||navigation[0]
   return (
-    <div style={{ minHeight:'100vh' }}>
-
-      {/* Animated background — only on home */}
-      {activeNav === 'home' && <IndiaMapBackground comparisonData={mapComparison} />}
-
-      {/* ── HEADER ── */}
-      <header style={{ position:'sticky', top:0, zIndex:50, background:'rgba(245,240,235,0.96)', borderBottom:'1px solid var(--border)', backdropFilter:'blur(18px)' }}>
-        <div style={{ maxWidth:1440, margin:'0 auto', padding:'0 24px', height:60, display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-          <div style={{ display:'flex', alignItems:'center', gap:14 }}>
-            <div style={{ width:38, height:38, background:'linear-gradient(135deg, var(--accent), #c2410c)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', fontSize:19, boxShadow:'0 0 18px var(--accent-glow)' }}>
-              🇮🇳
-            </div>
-            <div>
-              <h1 style={{ fontFamily:'var(--font-display)', color:'var(--text-primary)', letterSpacing:3.5, fontSize:20, lineHeight:1 }}>CRIME ANALYTICS</h1>
-              <p style={{ color:'var(--text-muted)', fontSize:9, fontFamily:'var(--font-mono)', letterSpacing:2, marginTop:2 }}>INDIA · EXPERIMENTAL DATA</p>
-            </div>
-          </div>
-          <div style={{ display:'flex', alignItems:'center', gap:20 }}>
-            {dash?.totalCrimes != null && (
-              <div style={{ textAlign:'right' }}>
-                <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:9, letterSpacing:1 }}>SELECTED RECORD SUM</p>
-                <p style={{ color:'var(--accent)', fontFamily:'var(--font-display)', fontSize:20, letterSpacing:1, lineHeight:1 }}>{Number(dash.totalCrimes).toLocaleString()}</p>
-              </div>
-            )}
-          </div>
+    <div className="intel-shell">
+      <a className="intel-skip" href="#main-content">{t('Skip to content','मुख्य सामग्री पर जाएँ')}</a>
+      <aside className="intel-sidebar">
+        <div className="intel-brand"><span className="intel-brand-mark" aria-hidden="true">IN</span><span>India Crime<br/>Intelligence</span></div>
+        <div className="intel-tools">
+          <button className="intel-button intel-mobile-menu" aria-expanded={!collapsed} aria-controls="intel-navigation" onClick={()=>setCollapsed(v=>!v)}>{t('Menu','मेनू')}</button>
+          <label>{t('Language','भाषा')} <select aria-label="Navigation language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
         </div>
-
-        {/* ── NAV TABS ── */}
-        <div style={{
-          maxWidth:1440, margin:'0 auto', padding:'0 24px',
-          borderTop:'1px solid var(--border)',
-          display:'flex', alignItems:'center', gap:1,
-          height:44, overflowX:'auto', scrollbarWidth:'none',
-        }}>
-          {NAV_SECTIONS.map(nav => {
-            const isActive = activeNav === nav.id
-            return (
-              <button
-                key={nav.id}
-                onClick={() => setActiveNav(nav.id)}
-                style={{
-                  display:'flex', alignItems:'center', gap:7,
-                  padding:'0 15px', height:'100%',
-                  background: isActive ? 'rgba(217,95,2,0.1)' : 'transparent',
-                  border:'none',
-                  borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
-                  borderTop: isActive ? '2px solid rgba(217,95,2,0.2)' : '2px solid transparent',
-                  color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
-                  fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:0.5,
-                  cursor:'pointer', transition:'all 0.15s', whiteSpace:'nowrap',
-                }}
-                onMouseEnter={e => {
-                  if (!isActive) {
-                    e.currentTarget.style.color = 'var(--text-primary)'
-                    e.currentTarget.style.background = 'rgba(0,0,0,0.04)'
-                    e.currentTarget.style.borderBottom = '2px solid rgba(217,95,2,0.4)'
-                  }
-                }}
-                onMouseLeave={e => {
-                  if (!isActive) {
-                    e.currentTarget.style.color = 'var(--text-secondary)'
-                    e.currentTarget.style.background = 'transparent'
-                    e.currentTarget.style.borderBottom = '2px solid transparent'
-                  }
-                }}
-              >
-                <span style={{ fontSize:13, color: isActive ? 'var(--accent)' : 'var(--text-muted)', transition:'all 0.15s', lineHeight:1 }}>
-                  {nav.icon}
-                </span>
-                {nav.label}
-              </button>
-            )
-          })}
+        <nav id="intel-navigation" className="intel-nav" aria-label="Dashboard sections" data-collapsed={collapsed}>
+          {navigation.map(n=><button key={n.id} aria-current={activeNav===n.id?'page':undefined} onClick={()=>{setActiveNav(n.id);setCollapsed(true)}}><span aria-hidden="true">{n.icon}</span>{n[language]}</button>)}
+        </nav>
+        <small>{t('Experimental data • v3','प्रायोगिक डेटा • v3')}</small>
+        {language==='hi'&&<small>नेविगेशन का हिन्दी अनुवाद उपलब्ध है; कुछ चार्ट अंग्रेज़ी में हैं।</small>}
+      </aside>
+      <main id="main-content" className="intel-main" tabIndex={-1}>
+        <header><p style={{color:'var(--text-muted)',fontSize:13}}>INDIA / ANALYTICS / {filters.year}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
+        <div role="status" className="intel-status">
+          <span>{live?'Live response':'Saved data'} · {new Date(fetchedAt).toLocaleString('en-IN')}</span>
+          {refreshing&&<span>Refreshing…</span>}
+          {failed&&<><span>Refresh failed; showing available saved data.</span><button className="intel-button" onClick={retry}>Retry</button></>}
         </div>
-      </header>
-
-      {/* ── MAIN ── */}
-      <main style={{ maxWidth:1440, margin:'0 auto', padding:'36px 24px', display:'flex', flexDirection:'column', gap:24 }}>
-
-        {/* Page title */}
-        <div className="animate-fade-up" style={{ paddingBottom:8 }}>
-          <div style={{ display:'flex', alignItems:'flex-end', gap:16, flexWrap:'wrap' }}>
-            <h2 style={{ fontFamily:'var(--font-display)', color:'var(--text-primary)', fontSize:58, letterSpacing:5, lineHeight:1 }}>CRIME STATISTICS</h2>
-            <span style={{ fontFamily:'var(--font-mono)', fontSize:11, color:'var(--accent)', border:'1px solid var(--accent)', borderRadius:4, padding:'4px 10px', marginBottom:8, letterSpacing:1 }}>FY {filters.year}</span>
-          </div>
-          <p style={{ color:'var(--text-muted)', fontSize:12, marginTop:6, fontFamily:'var(--font-mono)', letterSpacing:0.5 }}>
-            Experimental crime analytics · Dataset source not independently verified
-          </p>
-        </div>
-       
-
-        <div role="status" style={{ display:'flex', alignItems:'center', flexWrap:'wrap', gap:12, color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:11 }}>
-          <span>{live ? 'Live data fetched' : 'Saved data captured'} · {new Date(fetchedAt).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' })}</span>
-          {refreshing && <span>Refreshing in the background. The server may need a minute to wake up.</span>}
-          {failed && <>
-            <span>Could not refresh. Saved analytics remain available.</span>
-            <button onClick={retry} style={{ background:'var(--bg-card)', color:'var(--accent)', border:'1px solid var(--border)', borderRadius:4, padding:'5px 10px', cursor:'pointer', font:'inherit' }}>Retry</button>
-          </>}
-        </div>
-
-        <aside aria-label="Dataset provenance" style={{border:"1px solid var(--accent)",borderRadius:8,padding:14,color:"var(--text-primary)",background:"var(--bg-surface)"}}>
-          <strong>Data verification pending</strong>
-          <p>Live and saved figures may include synthetic or otherwise unverified records. Do not treat them as official NCRB statistics or use them to assess actual safety.</p>
-        </aside>
-
-        <Filters filters={filters} setFilters={setFilters} />
-        {activeNav==='trends'&&<p style={{color:'var(--text-muted)'}}>Trend charts span all available years for the selected state and category.</p>}
+        <aside className="intel-warning"><strong>{t('Data verification pending','डेटा सत्यापन बाकी है')}</strong><p>{t('Figures may include synthetic or unverified records. Do not use them as official NCRB statistics or safety assessments.','आँकड़े कृत्रिम या असत्यापित हो सकते हैं। इन्हें आधिकारिक अपराध आँकड़े या सुरक्षा का आकलन न मानें।')}</p></aside>
+        <Filters filters={filters} setFilters={setFilters}/>
+        {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
         {renderContent()}
-
+        <footer className="intel-footer">India Crime Intelligence · Experimental data · v3</footer>
       </main>
-
-      <AIChatBot filters={filters} dash={dash} />
-      <HelplinePopup />
-
-      <footer style={{ borderTop:'1px solid var(--border)', padding:'20px 24px', maxWidth:1440, margin:'0 auto', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1 }}>INDIA CRIME ANALYTICS · UNVERIFIED DATA</p>
-      </footer>
+      <AIChatBot filters={filters} dash={dash}/>
+      <HelplinePopup/>
     </div>
   )
 }
