@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import {navigation,parseView,viewSearch} from '../data/navigation.js'
 import {usesExperimentalData} from '../data/referenceViews.js'
 import ResearchWorkspace from './ResearchWorkspace'
@@ -30,16 +30,16 @@ import HomeMap from './HomeMap'
 
 function Card({ id, title, icon, children, className='', badge }) {
   return (
-    <div id={id} className={`animate-fade-up ${className}`} style={{
+    <div id={id} className={`intel-card animate-fade-up ${className}`} style={{
       background:'var(--bg-card)', border:'1px solid var(--border)',
-      borderRadius:'var(--radius-lg)', padding:'24px',
-      position:'relative', overflow:'hidden',
+      borderRadius:'var(--radius-lg)', padding:'clamp(14px,2.4vw,24px)', minWidth:0,
+      position:'relative',
     }}>
       <div style={{ position:'absolute', top:0, left:0, right:0, height:2, background:'linear-gradient(90deg, var(--accent) 0%, transparent 55%)', opacity:0.45 }} />
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:22 }}>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10, marginBottom:22 }}>
         <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-          <span style={{ color:'var(--accent)', fontSize:13, fontFamily:'var(--font-mono)' }}>{icon}</span>
-          <h3 style={{ fontFamily:'var(--font-display)', color:'var(--text-secondary)', letterSpacing:2.5, fontSize:13 }}>{title}</h3>
+          <span aria-hidden="true" style={{ color:'var(--accent)', fontSize:13, fontFamily:'var(--font-mono)' }}>{icon}</span>
+          <h2 style={{ color:'var(--text-secondary)', fontWeight:650, letterSpacing:'.04em', fontSize:15 }}>{title}</h2>
         </div>
         {badge && (
           <span style={{ background:'var(--bg-elevated)', border:'1px solid var(--border-bright)', borderRadius:4, padding:'3px 10px', color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1 }}>{badge}</span>
@@ -77,12 +77,22 @@ function QuickStats({ crimes }) {
 export default function Dashboard() {
   const [activeNav,setActiveNav]=useState(()=>parseView(window.location.search))
   const [collapsed,setCollapsed]=useState(true)
+  const menuRef=useRef(null),mainRef=useRef(null)
+  const focusNext=useRef(false)
+  useEffect(()=>{if(focusNext.current){focusNext.current=false;mainRef.current?.focus()}},[activeNav])
+  function navigate(id){
+    setCollapsed(true)
+    if(id===activeNav){mainRef.current?.focus();return}
+    focusNext.current=true
+    window.history.pushState(window.history.state,'',window.location.pathname+'?'+viewSearch(window.location.search,id))
+    setActiveNav(id)
+  }
   const [language,setLanguage]=useState(()=>{try{return localStorage.getItem('intel-language')==='hi'?'hi':'en'}catch{return 'en'}})
   useEffect(()=>{document.documentElement.lang=language;try{localStorage.setItem('intel-language',language)}catch{}},[language])
   const t=(en,hi)=>language==='hi'?hi:en
   const [filters,setFilters]=useState(()=>filtersFromSearch(window.location.search))
   useEffect(()=>{
-    const onPop=()=>{setFilters(filtersFromSearch(window.location.search));setActiveNav(parseView(window.location.search))}
+    const onPop=()=>{setFilters(filtersFromSearch(window.location.search));setActiveNav(parseView(window.location.search));setCollapsed(true)}
     window.addEventListener('popstate',onPop)
     return ()=>window.removeEventListener('popstate',onPop)
   },[])
@@ -93,7 +103,7 @@ export default function Dashboard() {
   const renderContent = () => {
     switch (activeNav) {
       case 'home':
-        return <OfficialOverview language={language} onExplore={()=>setActiveNav('experimental')}/>
+        return <OfficialOverview language={language} onExplore={()=>navigate('experimental')}/>
       case 'official-map':
         return <PublishedGeo/>
       case 'experimental':
@@ -178,20 +188,23 @@ export default function Dashboard() {
   return (
     <div className="intel-shell">
       <a className="intel-skip" href="#main-content">{t('Skip to content','मुख्य सामग्री पर जाएँ')}</a>
-      <aside className="intel-sidebar">
+      <aside className="intel-sidebar" onKeyDown={e=>{if(e.key==="Escape"&&!collapsed){setCollapsed(true);menuRef.current?.focus()}}}>
         <div className="intel-brand"><span className="intel-brand-mark" aria-hidden="true">IN</span><span>India Crime<br/>Intelligence</span></div>
         <div className="intel-tools">
-          <button className="intel-button intel-mobile-menu" aria-expanded={!collapsed} aria-controls="intel-navigation" onClick={()=>setCollapsed(v=>!v)}>{t('Menu','मेनू')}</button>
-          <label>{t('Language','भाषा')} <select aria-label="Navigation language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+          <button ref={menuRef} className="intel-button intel-mobile-menu" aria-expanded={!collapsed} aria-controls="intel-navigation" onClick={()=>setCollapsed(v=>!v)}>{t('Menu','मेनू')}</button>
+          <label>{t('Language','भाषा')} <select aria-label={t("Navigation language","नेविगेशन की भाषा")} value={language} onChange={e=>setLanguage(e.target.value)}><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
         </div>
-        <nav id="intel-navigation" className="intel-nav" aria-label="Dashboard sections" data-collapsed={collapsed}>
-          {navigation.map(n=><button key={n.id} aria-current={activeNav===n.id?'page':undefined} onClick={()=>{setActiveNav(n.id);setCollapsed(true)}}><span aria-hidden="true">{n.icon}</span>{n[language]}</button>)}
+        <nav id="intel-navigation" className="intel-nav" aria-label={t("Dashboard sections","डैशबोर्ड के अनुभाग")} data-collapsed={collapsed}>
+          {[false,true].map(isExperimental=><div className="intel-nav-group" key={String(isExperimental)}>
+            <h2>{isExperimental?t('Experimental analytics','प्रायोगिक विश्लेषण'):t('Published data & research','प्रकाशित डेटा और शोध')}</h2>
+            {navigation.filter(n=>usesExperimentalData(n.id)===isExperimental).map(n=><button key={n.id} aria-current={activeNav===n.id?'page':undefined} onClick={()=>navigate(n.id)}><span aria-hidden="true">{n.icon}</span>{n[language]}</button>)}
+          </div>)}
         </nav>
         <small>{t('Published references + experimental analytics','प्रकाशित संदर्भ और प्रायोगिक विश्लेषण')}</small>
         {language==='hi'&&<small>नेविगेशन का हिन्दी अनुवाद उपलब्ध है; कुछ चार्ट अंग्रेज़ी में हैं।</small>}
       </aside>
-      <main id="main-content" className="intel-main" tabIndex={-1}>
-        <header><p style={{color:'var(--text-muted)',fontSize:13}}>INDIA / {experimental?'ANALYTICS / '+filters.year:'REFERENCE / RESEARCH'}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
+      <main ref={mainRef} id="main-content" className="intel-main" tabIndex={-1}>
+        <header><p style={{color:'var(--text-muted)',fontSize:13}}>{t('INDIA','भारत')} / {experimental?t('ANALYTICS','विश्लेषण')+' / '+filters.year:t('REFERENCE / RESEARCH','संदर्भ / शोध')}</p><h1 className="intel-page-title">{selected[language]}</h1></header>
         {experimental&&<>
         <div role="status" className="intel-status">
           <span>{live?'Live response':'Saved data'} · {new Date(fetchedAt).toLocaleString('en-IN')}</span>

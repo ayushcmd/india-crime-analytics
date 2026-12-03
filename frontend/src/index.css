@@ -10,7 +10,7 @@
   --border:        #d8d0c6;
   --border-bright: #c4b9ad;
 
-  --accent:      #d95f02;
+  --accent:      #a64100;
   --accent-glow: rgba(217,95,2,0.15);
   --cyan:        #0077aa;
   --cyan-glow:   rgba(0,119,170,0.12);
@@ -20,11 +20,11 @@
 
   --text-primary:   #1a1208;
   --text-secondary: #4a3f35;
-  --text-muted:     #8c7b6e;
+  --text-muted:     #66594f;
 
-  --font-display: 'Bebas Neue', sans-serif;
+  --font-display: 'Bebas Neue', system-ui, sans-serif;
   --font-mono:    'DM Mono', monospace;
-  --font-body:    'Outfit', sans-serif;
+  --font-body:    'Outfit', system-ui, sans-serif;
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -46,15 +46,7 @@ body {
   background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
 }
 
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-  pointer-events: none;
-  z-index: 9999;
-}
+/* Removed fixed SVG noise overlay to reduce unnecessary paint work. */
 
 #root { min-height: 100vh; position: relative; z-index: 1; }
 

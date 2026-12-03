@@ -1,0 +1,3 @@
+# Accessibility improvements
+
+The application shell separates published references from experimental views, uses minimum 44px navigation controls, improved text/accent contrast, responsive card padding, visible focus, browser history for explicit navigation, focus transfer to main after navigation, Escape to close mobile navigation and the helpline panel, and focus restoration when closing the panel. Reduced motion remains supported. The fixed decorative noise overlay was removed. Browser tests cover skip navigation, helpline focus and mobile menu keyboard behavior. This is a targeted accessibility improvement, not a complete WCAG conformance claim; screen reader, color contrast across all legacy chart colors, and real device review remain outstanding.
