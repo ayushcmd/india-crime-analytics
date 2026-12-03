@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 
 const PER_PAGE = 12
 
@@ -51,6 +51,7 @@ export default function DataTable({ data }) {
   }, [filtered, sort])
 
   const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE))
+  useEffect(()=>{setPage(p=>Math.min(p,totalPages))},[totalPages])
   const pageData   = sorted.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   const handleSort = col => {
@@ -143,7 +144,7 @@ export default function DataTable({ data }) {
                   {row.count?.toLocaleString()}
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}>
-                  {row.crimeRate || '—'}
+                  {row.crimeRate ?? '—'}
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
                   {row.population ? row.population.toLocaleString() : '—'}

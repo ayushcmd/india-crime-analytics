@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
+import {collectCrimePages} from '../data/collectCrimePages.js'
 import { getSnapshotData, snapshot } from '../data/snapshot'
 import { readCache, writeCache, validators } from '../data/api-cache'
 import { API_URL } from '../data/api'
@@ -16,9 +17,16 @@ function useResource(resource, params, fallback, enabled, retry) {
     const controller = new AbortController()
     setResponse(previous => ({ key, entry: previous?.key === key ? previous.entry : initial, status: 'refreshing' }))
     const path = resource === 'crimes' ? '/api/crimes' : `/api/analytics/${resource}`
-    axios.get(`${API_URL}${path}`, { params, signal: controller.signal, timeout: 65000 })
-      .then(result => {
-        const data = resource === 'crimes' ? result.data.data : result.data
+    const request=resource==='crimes'
+      ? collectCrimePages(async(page,limit)=>{
+        try{return (await axios.get(`${API_URL}${path}`,{params:{...params,page,limit},signal:controller.signal,timeout:65000})).data}
+        catch(error){
+          if(page===1&&error?.response?.status===400&&error.response.data?.error==='Unsupported query parameter')return (await axios.get(`${API_URL}${path}`,{params,signal:controller.signal,timeout:65000})).data
+          throw error
+        }
+      })
+      : axios.get(`${API_URL}${path}`,{params,signal:controller.signal,timeout:65000}).then(result=>result.data)
+    request.then(data=>{
         if (!validators[resource](data)) throw new Error('Unexpected API response')
         if (controller.signal.aborted) return
         const entry = { data, fetchedAt: new Date().toISOString() }

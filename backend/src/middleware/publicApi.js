@@ -1,5 +1,5 @@
 // Public analytics accepts scalar filters only, never MongoDB operators.
-function validateCrimeFilters(req, res, next) {
+function validateCrimeFilters(req, res, next, allowedExtras = []) {
   const { year, state, category } = req.query;
   if (year !== undefined && (typeof year !== 'string' || !/^\d{4}$/.test(year) || Number(year) < 1900 || Number(year) > 2100)) {
     return res.status(400).json({ error: 'Invalid year' });
@@ -10,7 +10,7 @@ function validateCrimeFilters(req, res, next) {
     }
   }
   // Reject nested/unknown parameters, rather than silently broadening a query.
-  if (Object.keys(req.query).some(key => !['year', 'state', 'category'].includes(key))) {
+  if (Object.keys(req.query).some(key => !['year', 'state', 'category', ...allowedExtras].includes(key))) {
     return res.status(400).json({ error: 'Unsupported query parameter' });
   }
   next();

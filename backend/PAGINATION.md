@@ -1,0 +1,5 @@
+# Crime API pagination
+
+`GET /api/crimes?page=1&limit=250&year=2024` returns `success,count,total,page,limit,hasMore,data`. Default 250, max 500 rows, max offset 100000. Stable sort: year descending, state/category and ID ascending. `GET /api/crimes/state/:stateName` preserves an array response with page metadata headers. Existing clients must iterate pages; dashboard/snapshot clients collect at most 25,000 records and fail rather than publish partial totals. This is offset pagination over a dataset that may change: update/version switching must be coordinated; a changed count or duplicate IDs triggers retry, but unchanged counts cannot guarantee a consistent snapshot. Benchmark production query plans and add indexes after the duplicate audit.
+
+Unpaged legacy requests that would require multiple pages return 409 instead of silently returning incomplete analytics. During coordinated deployment, the new client can retry the old API without page parameters only when the old API explicitly rejects unsupported query parameters. Upgrade frontend and backend together. PR #50 includes #46's branch changes to test the combined contracts; merge #46 first.
