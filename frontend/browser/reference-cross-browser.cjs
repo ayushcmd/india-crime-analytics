@@ -1,0 +1,65 @@
+// Cross-engine smoke: no live API, no service-worker dependency.
+const {firefox,webkit}=require('playwright');
+const {spawn}=require('node:child_process');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const {test}=require('node:test');
+const path=require('node:path');
+const origin='http://127.0.0.1:4173';
+async function start(){
+ const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173','--strictPort'],{cwd:path.resolve(__dirname,'..'),stdio:'inherit'});
+ try{
+  for(let i=0;i<60;i++){
+   if(server.exitCode!==null)throw Error('Preview server exited');
+   try{if((await fetch(origin)).ok)return server}catch{}
+   await new Promise(r=>setTimeout(r,500));
+  }
+  throw Error('Preview server unavailable');
+ }catch(e){server.kill();throw e;}
+}
+
+test('published reference, localization and mobile navigation on '+process.env.BROWSER_ENGINE,{timeout:120000},async()=>{
+ const engine={firefox,webkit}[process.env.BROWSER_ENGINE];
+ assert.ok(engine,'Expected firefox or webkit');
+ const server=await start();let browser;
+ try{
+  browser=await engine.launch({headless:true});
+  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,serviceWorkers:'block'});
+  const apiRequests=[];
+  await context.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   if(url.pathname.startsWith('/api/'))apiRequests.push(url.pathname);
+   return url.origin===origin?route.continue():route.abort();
+  });
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
+  await page.locator('main article').getByText('35,44,608',{exact:true}).waitFor();
+  await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
+  await page.locator('main article').getByText('2,38,753',{exact:true}).waitFor();
+  await page.getByLabel('Navigation language',{exact:true}).selectOption('hi');
+  await page.waitForFunction(()=>document.documentElement.lang==='hi');
+  assert.equal(await page.getByLabel('क्षेत्र',{exact:true}).inputValue(),'Bihar');
+  await page.locator('main article').getByText('बिहार',{exact:true}).waitFor();
+  await page.getByLabel('नेविगेशन की भाषा',{exact:true}).selectOption('en');
+  await page.waitForFunction(()=>document.documentElement.lang==='en');
+  await page.getByLabel('Measure',{exact:true}).selectOption('combined');
+  await page.locator('main article').getByText('3,53,502',{exact:true}).waitFor();
+  await page.setViewportSize({width:390,height:844});
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
+  await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
+  await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
+  await page.getByText(/Bihar · selected year: 2024 · 6,380 registered cases/).waitFor();
+  const downloadEvent=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Reproducible report (JSON)',exact:true}).click();
+  const download=await downloadEvent;
+  const report=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+  assert.equal(report.geography,'Bihar');assert.equal(report.selectedCount,6380);
+  await page.goBack({waitUntil:'domcontentloaded'});
+  await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
+  assert.deepEqual(apiRequests,[]);assert.deepEqual(errors,[]);
+  await context.close();
+ }finally{await browser?.close();server.kill();}
+});

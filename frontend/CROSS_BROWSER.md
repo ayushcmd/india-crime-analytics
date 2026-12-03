@@ -1,0 +1,3 @@
+# Cross-browser verification
+
+The existing Chromium smoke remains responsible for keyboard behavior, actual service worker caching and offline reload, experimental chart rendering and official reference exports. The separate Firefox and WebKit workflow tests the production build, exact reference values, stable Hindi selection, mobile menu, report download, history navigation and isolation from experimental endpoints. Service workers are blocked in the cross-engine suite; it does not certify iOS Safari, Android installation, offline behavior on every engine or full accessibility. All requests to external services are blocked. Browser engines run in Linux CI, not real mobile devices.
