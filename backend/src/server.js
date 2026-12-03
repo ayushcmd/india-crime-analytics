@@ -35,7 +35,7 @@ app.use('/api/states',    require('./routes/states'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/ai',        require('./routes/ai'));
 
-app.get('/',       (req, res) => res.json({ message: '🇮🇳 India Crime Analytics API', version: '3.0.0' }));
+app.get('/',       (req, res) => res.json({ message: '🇮🇳 India Crime Analytics API', version: require('../package.json').version }));
 app.get('/health', (req, res) => res.json({ status: 'OK' })); // liveness (backward compatible)
 app.get('/ready', readiness(mongoose.connection));
 

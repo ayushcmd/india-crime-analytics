@@ -1,8 +1,17 @@
 # India Crime Intelligence
 
-An open-source experimental platform for exploring recorded crime data in India. React/Vite frontend, Express/MongoDB API, Python staging validation and optional Groq research assistant.
+A source-backed reference dashboard and separate experimental platform for exploring recorded crime data in India. React 19/Vite 8 frontend with Recharts 3, Express 5/MongoDB API, Python staging validation and optional Groq research assistant.
 
-**Data status:** The general dashboard database and bundled historical snapshot are not independently reconciled with NCRB tables. Synthetic demo data is separate and must never be used as official statistics. The Phase 3 official cybercrime and other research references are separate, explicitly sourced datasets; their verification does not authenticate the rest of the application.
+**Data status:** The general dashboard database and bundled historical snapshot are not independently reconciled with NCRB tables. Synthetic demo data is separate and must never be used as official statistics. The default overview uses separate published government reference tables. Their reconciliation does not authenticate the legacy database.
+
+| Published reference | Reporting coverage |
+|---|---|
+| IPC/BNS cognizable registered cases | 2021–2024 |
+| SLL and combined IPC + SLL registered cases | 2021–2023 |
+| Registered cybercrime | 2020–2024 |
+| Literacy (PLFS, age 7+) | July 2023–June 2024 |
+
+See [source inventory](docs/SOURCE_INVENTORY.md) for publication dates, source links and limitations.
 
 [Live application](https://india-crime-analytics.vercel.app) · [Issues](https://github.com/ayushcmd/india-crime-analytics/issues) · [Pull requests](https://github.com/ayushcmd/india-crime-analytics/pulls)
 
@@ -40,7 +49,7 @@ Local synthetic demo: `cd backend && npm run seed` is a dry run; `npm run seed -
 ```sh
 cd backend && npm ci && node --test tests/*.test.js
 # from repository root:
-cd frontend && npm ci && npm test && npm run build
+cd frontend && npm ci && npm run typecheck && npm test && npm run build
 # from repository root:
 cd data-processing && python -m unittest test_validate_dataset.py
 ```
@@ -62,11 +71,11 @@ See [methodology](docs/METHODOLOGY.md), [dataset validation](data-processing/VAL
 
 ## API
 
-See [OpenAPI specification](docs/openapi.json) for the core public endpoints, including Phase 3 additions. `GET /api/crimes?page=1&limit=250&year=2024` returns a bounded page; clients must iterate pages. `/health` checks process liveness; `/ready` checks database connectivity. See [pagination](backend/PAGINATION.md) and [public API security](backend/PUBLIC_API_SECURITY.md).
+See [OpenAPI specification](docs/openapi.json) for the core public endpoints, including the evidence-backed assistant. `GET /api/crimes?page=1&limit=250&year=2024` returns a bounded page; clients must iterate pages. `/health` checks process liveness; `/ready` checks database connectivity. See [pagination](backend/PAGINATION.md) and [public API security](backend/PUBLIC_API_SECURITY.md).
 
 ## v3 release scope
 
-See [release notes](docs/RELEASE_V3.md). Phase 3 PRs must be merged and deployed before those features are available. The official data migration, authoritative GIS archive, full translations, deeper justice and socioeconomic datasets, dependency major upgrades and live provider validation remain outstanding.
+See [release notes](docs/RELEASE_V3.md), [release gates](docs/RELEASE_CHECKLIST.md), and [remaining issue inventory](docs/REMAINING_WORK.md). The proposed package version is 3.0.0-rc.1; this is not a stable release or confirmation of deployment. Major framework upgrades are complete. Official database migration, authoritative GIS archive, complete translations, broader official category/justice datasets and live provider validation remain outstanding.
 
 ## Contributing
 
