@@ -67,6 +67,16 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByText('Annual trend research',{exact:true}).waitFor();
   await page.getByText(/Forecast withheld/).waitFor();
   assert.deepEqual(legacyRequests,[]);
+  // The experimental charts use saved fixtures while external APIs are blocked.
+  await page.setViewportSize({width:1280,height:900});
+  await page.getByRole('button',{name:'Trends',exact:false}).click();
+  await page.locator('.recharts-line-curve').first().waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Categories',exact:false}).click();
+  await page.locator('.recharts-pie-sector').first().waitFor({state:'visible'});
+  await page.getByRole('button',{name:'Compare',exact:false}).click();
+  await page.getByLabel('State A',{exact:true}).selectOption('Bihar');
+  await page.getByLabel('State B',{exact:true}).selectOption('Delhi');
+  await page.locator('.recharts-bar-rectangle').first().waitFor({state:'visible'});
   assert.deepEqual(errors,[]);
   await context.close();
  }finally{await browser?.close();server.kill();}

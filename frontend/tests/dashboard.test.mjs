@@ -3,8 +3,9 @@ import { after, beforeEach, test } from 'node:test'
 import { mkdir, writeFile, unlink } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { build } from 'vite'
-import React from 'react'
-import TestRenderer, { act } from 'react-test-renderer'
+import React, { act } from 'react'
+import {createRoot} from 'react-dom/client'
+import {JSDOM} from 'jsdom'
 import axios from 'axios'
 import { getSnapshotData, snapshot } from '../src/data/snapshot.js'
 import { CACHE_KEY, readCache, writeCache, validators } from '../src/data/api-cache.js'
@@ -24,6 +25,11 @@ await writeFile(moduleUrl, (Array.isArray(bundle) ? bundle[0] : bundle).output.f
 const { default: useDashboardData } = await import(moduleUrl.href)
 after(() => unlink(moduleUrl))
 
+const dom=new JSDOM('<!doctype html><html><body><div id="test-root"></div></body></html>',{url:'http://localhost/'})
+globalThis.window=dom.window
+globalThis.document=dom.window.document
+globalThis.IS_REACT_ACT_ENVIRONMENT=true
+after(()=>{dom.window.close();delete globalThis.window;delete globalThis.document;delete globalThis.IS_REACT_ACT_ENVIRONMENT})
 let stored, requests, result, renderer
 const defaults = { year: 2025, state: 'all', category: 'all' }
 const originalAdapter = axios.defaults.adapter
@@ -44,13 +50,14 @@ function Harness({ filters = defaults, nav = 'experimental' }) {
   result = useDashboardData(filters, nav)
   return React.createElement('span', null, result.dash.totalCrimes)
 }
-function mount(props = {}) {
-  act(() => { renderer = TestRenderer.create(React.createElement(Harness, props)) })
+async function mount(props = {}) {
+  renderer=createRoot(document.getElementById('test-root'))
+  await act(async()=>renderer.render(React.createElement(Harness,props)))
 }
-function unmount() { act(() => renderer.unmount()) }
+async function unmount() { await act(async()=>renderer.unmount()) }
 const requestFor = name => requests.find(request => request.config.url.endsWith(`/api/analytics/${name}`))
 
-test('snapshot supports every covered year and filtered analytics with API-compatible shapes', () => {
+test('snapshot supports every covered year and filtered analytics with API-compatible shapes', async () => {
   for (const year of [...new Set(snapshot.rows.map(row => row[1]))]) {
     const data = getSnapshotData({ ...defaults, year })
     for (const name of Object.keys(validators)) assert.ok(validators[name](data[name]), name)
@@ -68,78 +75,78 @@ test('snapshot supports every covered year and filtered analytics with API-compa
   assert.ok(getSnapshotData({ ...defaults, year: 1900 }).crimes.length === 0)
 })
 
-test('first render shows snapshot immediately while requests are pending; records are deferred', () => {
-  mount()
+test('first render shows snapshot immediately while requests are pending; records are deferred', async () => {
+  await mount()
   assert.ok(result.dash.totalCrimes > 0)
   assert.ok(result.comparison.length)
   assert.equal(result.refreshing, true)
   assert.equal(requests.length, 3)
   assert.ok(requests.every(request => request.config.timeout === 65000))
   assert.deepEqual(result.records, [])
-  unmount()
+  await unmount()
 })
 
 test('successful sections update independently and are reused on returning visits', async () => {
-  mount()
+  await mount()
   const live = { totalCrimes: 123456, topState: 'Delhi', topCategory: 'Theft' }
   await act(async () => requestFor('dashboard').resolve(live))
   assert.equal(result.dash.totalCrimes, live.totalCrimes)
   assert.equal(result.refreshing, true) // comparison is still pending
-  act(() => result.retry())
+  await act(async () => result.retry())
   assert.equal(result.dash.totalCrimes, live.totalCrimes)
-  unmount()
-  mount()
+  await unmount()
+  await mount()
   assert.equal(result.dash.totalCrimes, live.totalCrimes)
   assert.ok(result.comparison.length)
-  unmount()
+  await unmount()
 })
 
 test('failed refresh keeps saved analytics and retry starts new requests', async () => {
-  mount()
+  await mount()
   const saved = result.dash.totalCrimes
   await act(async () => { for (const request of requests) request.reject(new Error('timeout')) })
   assert.equal(result.dash.totalCrimes, saved)
   assert.equal(result.failed, true)
   assert.equal(result.refreshing, false)
-  act(() => result.retry())
+  await act(async () => result.retry())
   assert.equal(requests.length, 6)
   assert.equal(result.refreshing, true)
-  unmount()
+  await unmount()
 })
 
 test('changing filters aborts old requests and ignores late responses', async () => {
-  mount()
+  await mount()
   const oldRequest = requestFor('dashboard')
   const filters = { ...defaults, year: 2024, state: snapshot.states[0] }
-  act(() => renderer.update(React.createElement(Harness, { filters })))
+  await act(async () => renderer.render(React.createElement(Harness, { filters })))
   assert.equal(oldRequest.config.signal.aborted, true)
   assert.equal(result.dash.totalCrimes, getSnapshotData(filters).dashboard.totalCrimes)
   await act(async () => oldRequest.resolve({ totalCrimes: -99, topState: 'wrong', topCategory: 'wrong' }))
   assert.equal(result.dash.totalCrimes, getSnapshotData(filters).dashboard.totalCrimes)
-  unmount()
+  await unmount()
 })
 
 test('Records fetches detail on demand and never labels snapshot rows as raw records', async () => {
-  mount({ nav: 'records' })
+  await mount({ nav: 'records' })
   const request = requests.find(request => request.config.url.endsWith('/api/crimes'))
   assert.ok(request)
   assert.deepEqual(result.records, [])
   const records = [{ state: 'Delhi', year: 2025, category: 'Theft', count: 20, crimeRate: 2, population: 1000000, _id: 'real-record' }]
   await act(async () => request.resolve({ data: records, count:records.length,total:records.length,page:1,limit:500,hasMore:false }))
   assert.deepEqual(result.records, records)
-  unmount()
+  await unmount()
 })
 
 test('malformed API data cannot replace valid fallback', async () => {
-  mount()
+  await mount()
   const saved = result.dash.totalCrimes
   await act(async () => requestFor('dashboard').resolve('<html>Server waking up</html>'))
   assert.equal(result.dash.totalCrimes, saved)
   assert.equal(result.failed, true)
-  unmount()
+  await unmount()
 })
 
-test('corrupt, outdated, and unavailable browser storage do not block fallback', () => {
+test('corrupt, outdated, and unavailable browser storage do not block fallback', async () => {
   stored.set(CACHE_KEY, 'invalid json')
   assert.equal(readCache('x', validators.dashboard), null)
   const entry = { data: { totalCrimes: 5, topCategory: 'Theft', topState: 'Delhi' }, fetchedAt: '2020-01-01T00:00:00.000Z' }
@@ -147,13 +154,13 @@ test('corrupt, outdated, and unavailable browser storage do not block fallback',
   assert.equal(readCache('x', validators.dashboard, snapshot.capturedAt), null)
   localStorage.getItem = () => { throw new Error('Storage blocked') }
   localStorage.setItem = () => { throw new Error('Storage blocked') }
-  mount()
+  await mount()
   assert.ok(result.dash.totalCrimes > 0)
-  unmount()
+  await unmount()
   assert.doesNotThrow(() => writeCache('x', entry))
 })
 
-test('browser response cache is bounded', () => {
+test('browser response cache is bounded', async () => {
   for (let i = 0; i < 60; i++) writeCache(`key-${i}`, { data: [], fetchedAt: new Date(Date.now() + i).toISOString() })
   const cache = JSON.parse(stored.get(CACHE_KEY))
   assert.equal(Object.keys(cache).length, 40)
@@ -161,16 +168,16 @@ test('browser response cache is bounded', () => {
   assert.equal(cache['key-0'], undefined)
 })
 
-test('official homepage does not request experimental analytics',()=>{
-  mount({nav:'home'})
+test('official homepage does not request experimental analytics',async()=>{
+  await mount({nav:'home'})
   assert.equal(requests.length,0)
   assert.equal(result.refreshing,false)
   assert.equal(result.live,false)
-  unmount()
+  await unmount()
 })
 
-test('static reference views never query the legacy database',()=>{
+test('static reference views never query the legacy database',async()=>{
  for(const nav of ['cyber','research','correlation','news']){
-  mount({nav});assert.equal(requests.length,0,nav);assert.equal(result.live,false);assert.equal(result.refreshing,false);unmount()
+  await mount({nav});assert.equal(requests.length,0,nav);assert.equal(result.live,false);assert.equal(result.refreshing,false);await unmount()
  }
 })

@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { RadarChart, Radar, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from 'recharts'
 
-const CATEGORIES = ['Theft','Assault','Homicide','Rape','Kidnapping','Robbery','Cybercrime','Human Trafficking']
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null
@@ -28,7 +27,7 @@ export default function StateComparator({ crimes }) {
   const getStateData = (stateName) => {
     if (!stateName) return {}
     const rows = crimes.filter(c => c.state === stateName)
-    const bycat = {}
+    const bycat = Object.create(null)
     rows.forEach(r => { bycat[r.category] = (bycat[r.category]||0) + r.count })
     return bycat
   }
@@ -36,7 +35,7 @@ export default function StateComparator({ crimes }) {
   const dataA = getStateData(stateA)
   const dataB = getStateData(stateB)
 
-  const barData = CATEGORIES.map(cat => ({
+  const barData = [...new Set([...Object.keys(dataA),...Object.keys(dataB)])].sort().map(cat => ({
     cat: cat.length > 8 ? cat.slice(0,8)+'…' : cat,
     fullCat: cat,
     [stateA || 'State A']: dataA[cat] ?? null,
@@ -60,7 +59,7 @@ export default function StateComparator({ crimes }) {
         <div>
           <p style={{ color:'var(--accent)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1.5, marginBottom:8 }}>STATE A</p>
           <div style={{ position:'relative' }}>
-            <select value={stateA} onChange={e => setStateA(e.target.value)} style={selectStyle}>
+            <select aria-label="State A" value={stateA} onChange={e => setStateA(e.target.value)} style={selectStyle}>
               <option value="">— Select State —</option>
               {states.filter(s => s !== stateB).map(s => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -77,7 +76,7 @@ export default function StateComparator({ crimes }) {
         <div>
           <p style={{ color:'var(--cyan)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1.5, marginBottom:8 }}>STATE B</p>
           <div style={{ position:'relative' }}>
-            <select value={stateB} onChange={e => setStateB(e.target.value)} style={selectStyle}>
+            <select aria-label="State B" value={stateB} onChange={e => setStateB(e.target.value)} style={selectStyle}>
               <option value="">— Select State —</option>
               {states.filter(s => s !== stateA).map(s => <option key={s} value={s}>{s}</option>)}
             </select>

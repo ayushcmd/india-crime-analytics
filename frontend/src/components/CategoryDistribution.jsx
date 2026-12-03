@@ -25,7 +25,7 @@ const CustomTooltip = ({ active, payload }) => {
 
 export default function CategoryDistribution({ data }) {
   const chart = useMemo(() => {
-    const cats = {}
+    const cats = Object.create(null)
     ;(data || []).forEach(item => {
       cats[item.category] = (cats[item.category] || 0) + item.count
     })
@@ -44,7 +44,7 @@ export default function CategoryDistribution({ data }) {
   }
 
   return (
-    <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+    <div style={{ display: 'flex', flexWrap:'wrap', gap: 24, alignItems: 'center' }}>
       {/* Donut */}
       <div style={{ flex: '0 0 200px' }}>
         <ResponsiveContainer width={200} height={200}>
@@ -68,7 +68,7 @@ export default function CategoryDistribution({ data }) {
       </div>
 
       {/* Legend */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 200 }}>
+      <div style={{ flex: '1 1 160px', minWidth:0, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 200 }}>
         {chart.map((item, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{
