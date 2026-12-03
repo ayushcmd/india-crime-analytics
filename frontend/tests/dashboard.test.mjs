@@ -168,3 +168,9 @@ test('official homepage does not request experimental analytics',()=>{
   assert.equal(result.live,false)
   unmount()
 })
+
+test('static reference views never query the legacy database',()=>{
+ for(const nav of ['cyber','research','correlation','news']){
+  mount({nav});assert.equal(requests.length,0,nav);assert.equal(result.live,false);assert.equal(result.refreshing,false);unmount()
+ }
+})

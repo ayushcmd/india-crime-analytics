@@ -23,7 +23,8 @@ test('desktop/mobile official overview, research export and offline shell',{time
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,serviceWorkers:'allow'});
   // Block all external requests, including production API calls and fonts.
-  await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  const legacyRequests=[];
+  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==origin&&u.pathname.startsWith('/api/'))legacyRequests.push(u.pathname);return u.origin===origin?route.continue():route.abort()});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(origin,{waitUntil:'domcontentloaded'});
@@ -35,12 +36,16 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByText('2,31,627',{exact:true}).first().waitFor();
   await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
   await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
+  await page.getByLabel('Reporting year',{exact:true}).selectOption('2024');
+  await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
+  await page.getByText(/Bihar · selected year: 2024 · 6,380 registered cases/).waitFor();
   const downloadPromise=page.waitForEvent('download');
   await page.getByRole('button',{name:'Reproducible report (JSON)',exact:true}).click();
   const download=await downloadPromise;
   const report=JSON.parse(await fs.readFile(await download.path(),'utf8'));
   assert.equal(report.datasetVersion,'mha-pib-2287039-2026-07-21');
   assert.equal(report.rows.length,5);
+  assert.equal(report.geography,'Bihar');assert.equal(report.selectedCount,6380);
   await page.getByRole('button',{name:'Official overview',exact:false}).click();
   await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
@@ -61,6 +66,7 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByRole('button',{name:'Research lab',exact:false}).click();
   await page.getByText('Annual trend research',{exact:true}).waitFor();
   await page.getByText(/Forecast withheld/).waitFor();
+  assert.deepEqual(legacyRequests,[]);
   assert.deepEqual(errors,[]);
   await context.close();
  }finally{await browser?.close();server.kill();}

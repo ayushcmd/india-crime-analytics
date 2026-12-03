@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
+import {usesExperimentalData} from '../data/referenceViews.js'
 import {collectCrimePages} from '../data/collectCrimePages.js'
 import { getSnapshotData, snapshot } from '../data/snapshot'
 import { readCache, writeCache, validators } from '../data/api-cache'
@@ -62,12 +63,13 @@ export default function useDashboardData(filters, activeNav) {
   const year = filters.year
   const state = filters.state === 'all' ? undefined : filters.state
   const category = filters.category === 'all' ? undefined : filters.category
+  const experimental=usesExperimentalData(activeNav)
   const needsCrimes = ['calendar', 'comparator', 'categories', 'records'].includes(activeNav)
-  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, online&&activeNav!=='home', retry)
-  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, online&&activeNav!=='home', retry)
-  const trends = useResource('trends', { state, category }, fallback.trends, online&&activeNav!=='home', retry)
-  const crimes = useResource('crimes', { year, state, category }, fallback.crimes, online&&needsCrimes, retry)
-  const visible = activeNav === 'experimental' ? [dashboard, comparison]
+  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, online&&experimental, retry)
+  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, online&&experimental, retry)
+  const trends = useResource('trends', { state, category }, fallback.trends, online&&experimental, retry)
+  const crimes = useResource('crimes', { year, state, category }, fallback.crimes, online&&experimental&&needsCrimes, retry)
+  const visible = !experimental ? [] : activeNav === 'experimental' ? [dashboard, comparison]
     : activeNav === 'overview' ? [dashboard, comparison, trends]
     : activeNav === 'trends' ? [trends] : needsCrimes ? [crimes] : [comparison]
   return {
@@ -77,8 +79,8 @@ export default function useDashboardData(filters, activeNav) {
     records: crimes.source === 'snapshot' ? [] : crimes.data,
     refreshing: visible.some(item => item.status === 'refreshing'),
     failed: visible.some(item => item.status === 'error'),
-    live: online && visible.every(item => item.status === 'live'),
-    fetchedAt: visible.map(item => item.fetchedAt).sort()[0],
+    live: online && visible.length>0 && visible.every(item => item.status === 'live'),
+    fetchedAt: visible.map(item => item.fetchedAt).sort()[0] || snapshot.capturedAt,
     retry: () => setRetry(value => value + 1),
   }
 }
