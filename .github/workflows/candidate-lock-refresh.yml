@@ -1,0 +1,29 @@
+name: Candidate dependency lock refresh
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.event.pull_request.head.ref == 'chore/20-security-lock-refresh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        directory: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.23.0'
+      - name: Generate compatible security fixes (never force major upgrades)
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          node -e 'const fs=require("node:fs");const bytes=fs.readFileSync("package-lock.json");const base64=bytes.toString("base64");console.log("LOCK_SHA256 "+require("node:crypto").createHash("sha256").update(bytes).digest("hex"));for(let i=0;i<base64.length;i+=3000) console.log("LOCK_CHUNK "+String(i/3000).padStart(5,"0")+" "+base64.slice(i,i+3000));'
+      - run: npm ci
+      - name: Audit patched tree
+        run: npm audit --omit=dev --audit-level=high
