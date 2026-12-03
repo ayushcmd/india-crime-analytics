@@ -44,12 +44,35 @@ test('desktop/mobile official overview, research export and offline shell',{time
   assert.equal(await page.getByRole('button',{name:'Helplines / सहायता',exact:true}).getAttribute('aria-expanded'),'false');
   assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Helplines / सहायता');
   await page.getByText('35,44,608',{exact:true}).first().waitFor();
+  await page.getByRole('button',{name:/^Select reporting year 2023/}).click();
+  assert.equal(await page.getByLabel('Reporting year',{exact:true}).inputValue(),'2023');
+  await page.locator('.ov-kpi-primary').getByText('37,63,102',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await page.getByLabel('Search jurisdictions',{exact:true}).fill('Bihar');
+  assert.equal(await page.locator('.ov-table tbody tr').count(),1);
+  await page.locator('.ov-table tbody').getByRole('button',{name:'Bihar',exact:true}).click();
+  assert.equal(await page.getByLabel('Jurisdiction',{exact:true}).inputValue(),'Bihar');
+  await page.locator('.ov-kpi-primary').getByText('2,38,753',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await page.getByLabel('Search jurisdictions',{exact:true}).fill('not-a-jurisdiction');
+  await page.getByText('No matching jurisdiction. Try a different name.',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await fs.mkdir('browser-artifacts',{recursive:true});
+  await page.screenshot({path:'browser-artifacts/overview-desktop.png',fullPage:true,animations:'disabled'});
+  for(const width of [390,320]){
+   await page.setViewportSize({width,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'Overview overflows at '+width);
+   if(width===390)await page.screenshot({path:'browser-artifacts/overview-mobile.png',fullPage:true,animations:'disabled'});
+  }
+  await page.setViewportSize({width:1280,height:900});
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('Navigation language',{exact:true}).selectOption('hi');
   await page.waitForFunction(()=>document.documentElement.lang==='hi');
   assert.equal(await page.getByLabel('क्षेत्र',{exact:true}).inputValue(),'Bihar');
-  await page.locator('main article').getByText('बिहार',{exact:true}).waitFor();
+  assert.equal(await page.locator('.ov-kpi-primary .ov-scope-name').textContent(),'बिहार');
+  assert.equal(await page.locator('.ov-kpi-primary .ov-scope-year').textContent(),'2024');
+  assert.equal(await page.locator('.ov-kpi-primary .ov-number').textContent(),'2,38,753');
   await page.getByText('2,38,753',{exact:true}).first().waitFor();
   await page.getByLabel('नेविगेशन की भाषा',{exact:true}).selectOption('en');
   await page.waitForFunction(()=>document.documentElement.lang==='en');
@@ -61,7 +84,7 @@ test('desktop/mobile official overview, research export and offline shell',{time
   await page.getByLabel('Measure',{exact:true}).selectOption('sll');
   await page.getByText('1,21,875',{exact:true}).first().waitFor();
   assert.equal(await page.getByLabel('Reporting year',{exact:true}).locator('option').filter({hasText:/^2024$/}).count(),0);
-  await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
+  await page.locator('#intel-navigation').getByRole('button',{name:'Cybercrime',exact:true}).click();
   await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
   await page.getByLabel('Reporting year',{exact:true}).selectOption('2024');
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');

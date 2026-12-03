@@ -29,3 +29,11 @@ jobs:
           "$RUNNER_TEMP/browser-runner/node_modules/.bin/playwright" install --with-deps chromium
       - name: Browser smoke tests
         run: NODE_PATH="$RUNNER_TEMP/browser-runner/node_modules" node --test browser/smoke.cjs
+      - name: Upload dashboard design previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-design-previews
+          path: frontend/browser-artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 14

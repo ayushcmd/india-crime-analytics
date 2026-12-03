@@ -3,12 +3,12 @@
 }
 
 :root {
-  --bg-base:       #f5f0eb;
-  --bg-surface:    #ede8e2;
-  --bg-card:       #faf7f4;
+  --bg-base:       #f4f6f8;
+  --bg-surface:    #edf1f5;
+  --bg-card:       #ffffff;
   --bg-elevated:   #ffffff;
-  --border:        #d8d0c6;
-  --border-bright: #c4b9ad;
+  --border:        #dfe4eb;
+  --border-bright: #c4cdd8;
 
   --accent:      #a64100;
   --accent-glow: rgba(217,95,2,0.15);
@@ -18,9 +18,9 @@
   --red:         #c0392b;
   --purple:      #7c4daa;
 
-  --text-primary:   #1a1208;
-  --text-secondary: #4a3f35;
-  --text-muted:     #66594f;
+  --text-primary:   #172336;
+  --text-secondary: #42536a;
+  --text-muted:     #5d6b7d;
 
   --font-display: 'Bebas Neue', system-ui, sans-serif;
   --font-mono:    'DM Mono', monospace;
@@ -37,13 +37,7 @@ body {
   color: var(--text-primary);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  background-image:
-    linear-gradient(rgba(217,95,2,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(217,95,2,0.04) 1px, transparent 1px),
-    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(217,95,2,0.08) 0%, transparent 65%),
-    radial-gradient(ellipse 40% 30% at 90% 85%, rgba(0,119,170,0.05) 0%, transparent 50%),
-    radial-gradient(ellipse 30% 25% at 5% 70%, rgba(124,77,170,0.04) 0%, transparent 50%);
-  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
+  background-image:none;
 }
 
 /* Removed fixed SVG noise overlay to reduce unnecessary paint work. */

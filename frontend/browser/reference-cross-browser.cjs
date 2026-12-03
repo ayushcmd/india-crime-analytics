@@ -41,14 +41,16 @@ test('published reference, localization and mobile navigation on '+process.env.B
   await page.getByLabel('Navigation language',{exact:true}).selectOption('hi');
   await page.waitForFunction(()=>document.documentElement.lang==='hi');
   assert.equal(await page.getByLabel('क्षेत्र',{exact:true}).inputValue(),'Bihar');
-  await page.locator('main article').getByText('बिहार',{exact:true}).waitFor();
+  assert.equal(await page.locator('.ov-kpi-primary .ov-scope-name').textContent(),'बिहार');
+  assert.equal(await page.locator('.ov-kpi-primary .ov-scope-year').textContent(),'2024');
+  assert.equal(await page.locator('.ov-kpi-primary .ov-number').textContent(),'2,38,753');
   await page.getByLabel('नेविगेशन की भाषा',{exact:true}).selectOption('en');
   await page.waitForFunction(()=>document.documentElement.lang==='en');
   await page.getByLabel('Measure',{exact:true}).selectOption('combined');
   await page.locator('main article').getByText('3,53,502',{exact:true}).waitFor();
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Menu',exact:true}).click();
-  await page.getByRole('button',{name:'Cybercrime',exact:false}).click();
+  await page.locator('#intel-navigation').getByRole('button',{name:'Cybercrime',exact:true}).click();
   await page.getByText('Official cybercrime reference · 2020–2024',{exact:true}).waitFor();
   await page.getByLabel('Jurisdiction',{exact:true}).selectOption('Bihar');
   await page.getByText(/Bihar · selected year: 2024 · 6,380 registered cases/).waitFor();
