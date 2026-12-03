@@ -3,6 +3,8 @@ const router = express.Router();
 const Crime = require('../models/Crime');
 const { validateCrimeFilters } = require('../middleware/publicApi');
 router.use(validateCrimeFilters);
+const {analyticsCache}=require('../middleware/analyticsCache');
+router.use(analyticsCache());
 const {comparisonPipeline}=require('../config/comparisonRate');
 
 // GET dashboard statistics
@@ -16,27 +18,16 @@ router.get('/dashboard', async (req, res) => {
     
     if (category && category !== 'all') filter.category = category;
 
-    // Sum of selected records, not necessarily distinct incidents.
-    const totalCrimes = await Crime.aggregate([
-      { $match: filter },
-      { $group: { _id: null, total: { $sum: '$count' } } }
-    ]);
-    
-    // Top crime category
-    const topCategory = await Crime.aggregate([
-      { $match: filter },
-      { $group: { _id: '$category', total: { $sum: '$count' } } },
-      { $sort: { total: -1 } },
-      { $limit: 1 }
-    ]);
-    
-    // Top state
-    const topState = await Crime.aggregate([
-      { $match: filter },
-      { $group: { _id: '$state', total: { $sum: '$count' } } },
-      { $sort: { total: -1 } },
-      { $limit: 1 }
-    ]);
+    // One bounded database operation; keep the original response shape.
+    const [result]=await Crime.aggregate([
+      {$match:filter},
+      {$facet:{
+        total:[{$group:{_id:null,total:{$sum:'$count'}}}],
+        category:[{$group:{_id:'$category',total:{$sum:'$count'}}},{$sort:{total:-1,_id:1}},{$limit:1}],
+        state:[{$group:{_id:'$state',total:{$sum:'$count'}}},{$sort:{total:-1,_id:1}},{$limit:1}]
+      }}
+    ]).option({maxTimeMS:5000});
+    const totalCrimes=result?.total||[],topCategory=result?.category||[],topState=result?.state||[];
     
     res.json({
       totalCrimes: totalCrimes[0]?.total || 0,
@@ -63,8 +54,8 @@ router.get('/trends', async (req, res) => {
         _id: { year: '$year', category: '$category' },
         total: { $sum: '$count' }
       }},
-      { $sort: { '_id.year': 1 } }
-    ]);
+      { $sort: { '_id.year': 1, '_id.category': 1 } }
+    ]).option({maxTimeMS:5000});
     
     res.json(trends);
   } catch (err) {
