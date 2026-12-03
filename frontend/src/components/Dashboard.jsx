@@ -1,32 +1,39 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import {navigation,parseView,viewSearch} from '../data/navigation.js'
 import {usesExperimentalData} from '../data/referenceViews.js'
-import ResearchWorkspace from './ResearchWorkspace'
 import OfficialOverview from './OfficialOverview'
-import PublishedGeo from './PublishedGeo'
-import CyberExplorer from './CyberExplorer'
-import DataExport from './DataExport'
 import './intelligence.css'
 import OfflineStatus from './OfflineStatus'
 import {filtersFromSearch,filterSearch} from '../data/filterState.js'
 import useDashboardData from '../hooks/useDashboardData'
 import Filters from './Filters'
-import SummaryCards from './SummaryCards'
-import CrimeMap from './CrimeMap'
-import TrendChart from './TrendChart'
-import StateComparison from './StateComparison'
-import CategoryDistribution from './CategoryDistribution'
-import DataTable from './DataTable'
-import StateReportCard from './StateReportCard'
-import LiteracyCorrelation from './LiteracyCorrelation'
-import CrimeCalendar from './CrimeCalendar'
-import StateComparator from './StateComparator'
-import NewsFeed from './NewsFeed'
-import AIChatBot from './AIChatBot'
 import HelplinePopup from './HelplinePopup'
-import HomeMap from './HomeMap'
 
 
+
+const ResearchWorkspace=lazy(()=>import('./ResearchWorkspace'))
+const PublishedGeo=lazy(()=>import('./PublishedGeo'))
+const CyberExplorer=lazy(()=>import('./CyberExplorer'))
+const DataExport=lazy(()=>import('./DataExport'))
+const SummaryCards=lazy(()=>import('./SummaryCards'))
+const CrimeMap=lazy(()=>import('./CrimeMap'))
+const TrendChart=lazy(()=>import('./TrendChart'))
+const StateComparison=lazy(()=>import('./StateComparison'))
+const CategoryDistribution=lazy(()=>import('./CategoryDistribution'))
+const DataTable=lazy(()=>import('./DataTable'))
+const StateReportCard=lazy(()=>import('./StateReportCard'))
+const LiteracyCorrelation=lazy(()=>import('./LiteracyCorrelation'))
+const CrimeCalendar=lazy(()=>import('./CrimeCalendar'))
+const StateComparator=lazy(()=>import('./StateComparator'))
+const NewsFeed=lazy(()=>import('./NewsFeed'))
+const AIChatBot=lazy(()=>import('./AIChatBot'))
+const HomeMap=lazy(()=>import('./HomeMap'))
+
+class SectionBoundary extends React.Component {
+  state={failed:false}
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){return this.state.failed?<div role="alert" className="intel-warning"><p>{this.props.language==='hi'?'यह अनुभाग लोड नहीं हो सका।':'This section could not load.'}</p><button className="intel-button" onClick={()=>window.location.reload()}>{this.props.language==='hi'?'पृष्ठ फिर खोलें':'Reload page'}</button></div>:this.props.children}
+}
 
 function Card({ id, title, icon, children, className='', badge }) {
   return (
@@ -216,10 +223,10 @@ export default function Dashboard() {
         </>}
         {activeNav==='trends'&&<p>Trend charts span all available years for the selected state and category.</p>}
         <OfflineStatus language={language}/>
-        {renderContent()}
+        <SectionBoundary key={activeNav} language={language}><Suspense fallback={<p role="status">{t('Loading section…','अनुभाग लोड हो रहा है…')}</p>}>{renderContent()}</Suspense></SectionBoundary>
         <footer className="intel-footer">India Crime Intelligence · {experimental?t('Experimental data','प्रायोगिक डेटा'):t('Published references and research','प्रकाशित संदर्भ और शोध')} · v3</footer>
       </main>
-      {experimental&&<AIChatBot filters={filters} dash={dash}/>}
+      {experimental&&<SectionBoundary key={'assistant-'+activeNav} language={language}><Suspense fallback={null}><AIChatBot filters={filters} dash={dash}/></Suspense></SectionBoundary>}
       <HelplinePopup/>
     </div>
   )
