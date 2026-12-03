@@ -1,3 +1,3 @@
 # Incremental TypeScript migration
 
-DTOs and runtime guards live in `src/data/api-contracts.ts`. CI checks those definitions and the existing JS API configuration with strict settings. Run `npm exec --yes --package=typescript@5.9.3 -- tsc --project frontend/tsconfig.contracts.json` from the root. Current guards are not yet integrated into all call sites; migrate runtime boundaries after pagination/filter PRs merge. Backend and frontend DTO sharing and full TypeScript dependency/lockfile migration remain tracked in #21.
+DTOs and guards live in `src/data/api-contracts.ts`. The TypeScript 5.9.3 compiler is a locked development dependency. From frontend, run `npm ci` then `npm run typecheck`; CI uses the same commands and caches npm downloads, rather than downloading an ephemeral compiler with npm exec. Full migration and integration of all runtime guards remain #21.
