@@ -13,8 +13,8 @@ const rows = payload.data.map(row => {
     throw new Error('Invalid crime data in snapshot response')
   }
   // Columnar analytics only: omit database IDs, timestamps, and other record metadata.
-  return [states.indexOf(row.state), row.year, categories.indexOf(row.category), row.count, row.crimeRate]
+  return [states.indexOf(row.state), row.year, categories.indexOf(row.category), row.count, row.crimeRate, Number.isFinite(row.population)&&row.population>0?row.population:null]
 }).sort((a, b) => a[1] - b[1] || a[0] - b[0] || a[2] - b[2])
-const snapshot = { version: 1, capturedAt: new Date().toISOString(), source: api, states, categories, rows }
+const snapshot = { version: 2, capturedAt: new Date().toISOString(), source: api, states, categories, rows }
 await writeFile(new URL('../src/data/dashboard-snapshot.json', import.meta.url), JSON.stringify(snapshot) + '\n')
 console.log(`Saved ${rows.length} analytics rows across ${states.length} states`)

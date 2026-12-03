@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import {filtersFromSearch,filterSearch} from '../data/filterState.js'
 import useDashboardData from '../hooks/useDashboardData'
 import Filters from './Filters'
 import SummaryCards from './SummaryCards'
@@ -56,12 +57,11 @@ function Card({ id, title, icon, children, className='', badge }) {
 function QuickStats({ crimes }) {
   const states  = [...new Set(crimes.map(c => c.state))].length
   const cats    = [...new Set(crimes.map(c => c.category))].length
-  const avgRate = crimes.length ? (crimes.reduce((a,c) => a+(c.crimeRate||0),0)/crimes.length).toFixed(1) : 0
-  const peak    = crimes.length ? Math.max(...crimes.map(c => c.count)) : 0
+    const peak    = crimes.length ? Math.max(...crimes.map(c => c.count)) : 0
   const items = [
     { label:'States/UT Tracked', value:states,                unit:'',      color:'var(--cyan)'   },
     { label:'Categories',        value:cats,                  unit:'',      color:'var(--purple)' },
-    { label:'Avg Crime Rate',    value:avgRate,               unit:'/100k', color:'var(--accent)' },
+    { label:'Combined rate', value:'N/A', unit:'', color:'var(--accent)' },
     { label:'Peak Count',        value:peak.toLocaleString(), unit:'',      color:'var(--red)'    },
   ]
   return (
@@ -80,7 +80,13 @@ function QuickStats({ crimes }) {
 
 export default function Dashboard() {
   const [activeNav,  setActiveNav]  = useState('home')
-  const [filters,    setFilters]    = useState({ year:2025, state:'all', category:'all' })
+  const [filters,setFilters]=useState(()=>filtersFromSearch(window.location.search))
+  useEffect(()=>{
+    const onPop=()=>setFilters(filtersFromSearch(window.location.search))
+    window.addEventListener('popstate',onPop)
+    return ()=>window.removeEventListener('popstate',onPop)
+  },[])
+  useEffect(()=>{window.history.replaceState(window.history.state,'',window.location.pathname+'?'+filterSearch(filters,window.location.search)+window.location.hash)},[filters])
   const { dash, crimes, records, trends, comparison, refreshing, failed, live, fetchedAt, retry } = useDashboardData(filters, activeNav)
   const mapComparison = comparison.map(row => ({ ...row, state: row._id, totalCrimes: row.total }))
 
@@ -90,7 +96,6 @@ export default function Dashboard() {
         return (
           <div style={{ display:'flex', flexDirection:'column', gap:24 }}>
             {dash && <SummaryCards data={dash} />}
-           <Filters filters={filters} setFilters={setFilters} />
            <HomeMap comparisonData={mapComparison} />
          </div>
         )
@@ -102,7 +107,7 @@ export default function Dashboard() {
             {dash && <SummaryCards data={dash} />}
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:20 }}>
               <Card title="STATE HEATMAP" icon="▲" badge="TOP 10"><CrimeMap data={comparison} /></Card>
-              <Card title="CRIME TRENDS" icon="↗" badge="2018–2025"><TrendChart data={trends} /></Card>
+              <Card title="CRIME TRENDS" icon="↗" badge="ALL AVAILABLE YEARS"><TrendChart data={trends} /></Card>
             </div>
           </div>
         )
@@ -111,13 +116,13 @@ export default function Dashboard() {
         return <Card title="STATE HEATMAP" icon="▲" badge="TOP 10"><CrimeMap data={comparison} /></Card>
 
       case 'trends':
-        return <Card title="CRIME TRENDS" icon="↗" badge="2018–2025"><TrendChart data={trends} /></Card>
+        return <Card title="CRIME TRENDS" icon="↗" badge="ALL AVAILABLE YEARS"><TrendChart data={trends} /></Card>
 
       case 'states':
         return <Card title="STATE COMPARISON" icon="≡" badge="BY VOLUME"><StateComparison data={comparison} /></Card>
 
       case 'reportcard':
-        return <Card title="STATE REPORT CARD" icon="◎" badge="SAFETY GRADES"><StateReportCard data={comparison} /></Card>
+        return <Card title="STATE REPORT CARD" icon="◎" badge="RECORDED INDICATORS"><StateReportCard data={comparison} /></Card>
 
       case 'comparator':
         return <Card title="STATE COMPARATOR" icon="⇄" badge="SIDE BY SIDE"><StateComparator crimes={crimes} /></Card>
@@ -135,13 +140,13 @@ export default function Dashboard() {
         )
 
       case 'correlation':
-        return <Card title="CRIME vs LITERACY CORRELATION" icon="∿" badge="ALL STATES"><LiteracyCorrelation data={comparison} /></Card>
+        return <Card title="CRIME vs LITERACY CORRELATION" icon="∿" badge="SELECTED SCOPE"><LiteracyCorrelation data={comparison} /></Card>
 
       case 'categories':
         return <Card title="CATEGORY BREAKDOWN" icon="◉"><CategoryDistribution data={crimes} /></Card>
 
       case 'news':
-        return <Card title="CRIME NEWS FEED" icon="⊗"><NewsFeed filters={filters} /></Card>
+        return <Card title="OFFICIAL NEWS SOURCES" icon="⊗"><NewsFeed filters={filters} /></Card>
 
       case 'records':
         return (
@@ -174,13 +179,13 @@ export default function Dashboard() {
             </div>
             <div>
               <h1 style={{ fontFamily:'var(--font-display)', color:'var(--text-primary)', letterSpacing:3.5, fontSize:20, lineHeight:1 }}>CRIME ANALYTICS</h1>
-              <p style={{ color:'var(--text-muted)', fontSize:9, fontFamily:'var(--font-mono)', letterSpacing:2, marginTop:2 }}>INDIA · 2018–2025 · NATIONAL CRIME RECORDS BUREAU</p>
+              <p style={{ color:'var(--text-muted)', fontSize:9, fontFamily:'var(--font-mono)', letterSpacing:2, marginTop:2 }}>INDIA · EXPERIMENTAL DATA</p>
             </div>
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:20 }}>
             {dash?.totalCrimes != null && (
               <div style={{ textAlign:'right' }}>
-                <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:9, letterSpacing:1 }}>TOTAL CRIMES</p>
+                <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:9, letterSpacing:1 }}>SELECTED RECORD SUM</p>
                 <p style={{ color:'var(--accent)', fontFamily:'var(--font-display)', fontSize:20, letterSpacing:1, lineHeight:1 }}>{Number(dash.totalCrimes).toLocaleString()}</p>
               </div>
             )}
@@ -265,6 +270,8 @@ export default function Dashboard() {
           <p>Live and saved figures may include synthetic or otherwise unverified records. Do not treat them as official NCRB statistics or use them to assess actual safety.</p>
         </aside>
 
+        <Filters filters={filters} setFilters={setFilters} />
+        {activeNav==='trends'&&<p style={{color:'var(--text-muted)'}}>Trend charts span all available years for the selected state and category.</p>}
         {renderContent()}
 
       </main>

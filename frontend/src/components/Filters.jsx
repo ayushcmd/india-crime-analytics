@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
-import { snapshot } from '../data/snapshot'
+import { snapshot, availableYears } from '../data/snapshot'
+import { defaultFilters } from '../data/filterState.js'
 import { API_URL } from '../data/api'
 
 const selectStyle = {
@@ -43,10 +44,10 @@ export default function Filters({ filters, setFilters }) {
     }
     return () => controller.abort()
   }, [])
-  const states = ['all', ...options.states]
-  const categories = ['all', ...options.categories]
+  const states = [...new Set(['all', ...options.states, filters.state])]
+  const categories = [...new Set(['all', ...options.categories, filters.category])]
 
-  const years = Array.from({ length: 8 }, (_, i) => 2018 + i)
+  const years = availableYears
 
   return (
     <div
@@ -65,46 +66,22 @@ export default function Filters({ filters, setFilters }) {
         </h3>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
 
         {/* Year */}
         <div>
-          <label style={labelStyle}>Year</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <input
-              type="range"
-              min="2018" max="2025"
-              value={filters.year}
-              onChange={e => setFilters({ ...filters, year: +e.target.value })}
-              style={{
-                flex:       1,
-                height:     4,
-                borderRadius: 2,
-                outline:    'none',
-                cursor:     'pointer',
-                accentColor: 'var(--accent)',
-                background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${((filters.year - 2018) / 7) * 100}%, var(--border) ${((filters.year - 2018) / 7) * 100}%, var(--border) 100%)`
-              }}
-            />
-            <span style={{
-              color:       'var(--accent)',
-              fontFamily:  'var(--font-display)',
-              fontSize:    22,
-              letterSpacing: 1,
-              minWidth:    52,
-              textAlign:   'right'
-            }}>
-              {filters.year}
-            </span>
-          </div>
+          <label htmlFor="filter-year" style={labelStyle}>Year</label>
+          <select id="filter-year" style={selectStyle} value={filters.year} onChange={e=>setFilters({...filters,year:Number(e.target.value)})}>
+            {years.map(year=><option key={year} value={year}>{year}</option>)}
+          </select>
         </div>
 
         {/* State */}
         <div style={{ position: 'relative' }}>
-          <label style={labelStyle}>State</label>
+          <label htmlFor="filter-state" style={labelStyle}>State</label>
           <div style={{ position: 'relative' }}>
             <select
-              value={filters.state}
+              id="filter-state" value={filters.state}
               onChange={e => setFilters({ ...filters, state: e.target.value })}
               style={selectStyle}
             >
@@ -120,10 +97,10 @@ export default function Filters({ filters, setFilters }) {
 
         {/* Category */}
         <div style={{ position: 'relative' }}>
-          <label style={labelStyle}>Category</label>
+          <label htmlFor="filter-category" style={labelStyle}>Category</label>
           <div style={{ position: 'relative' }}>
             <select
-              value={filters.category}
+              id="filter-category" value={filters.category}
               onChange={e => setFilters({ ...filters, category: e.target.value })}
               style={selectStyle}
             >
@@ -141,7 +118,7 @@ export default function Filters({ filters, setFilters }) {
         <div>
           <label style={labelStyle}>Actions</label>
           <button
-            onClick={() => setFilters({ year: 2025, state: 'all', category: 'all' })}
+            onClick={() => setFilters(defaultFilters())}
             style={{
               width:        '100%',
               padding:      '10px 14px',
