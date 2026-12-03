@@ -18,7 +18,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors({ origin: (origin, callback) => callback(null, !origin || origins.has(origin)), methods: ['GET', 'POST', 'OPTIONS'], optionsSuccessStatus: 204 }));
+app.use(cors({ origin: (origin, callback) => callback(null, !origin || origins.has(origin)), methods: ['GET', 'POST', 'OPTIONS'], exposedHeaders:['X-Request-ID','X-Analytics-Cache','X-Analytics-Computed-At','X-Total-Count','X-Page','X-Page-Limit'], optionsSuccessStatus: 204 }));
 app.use(express.json({ limit: '64kb' }));
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/crime-data';
