@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible software problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Do not include personal data, credentials, production exports or security vulnerabilities."
+  - type: input
+    id: revision
+    attributes:
+      label: Version or commit
+      placeholder: "Commit SHA or release candidate"
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include page, filters, browser and sanitized screenshots if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
