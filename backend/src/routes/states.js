@@ -1,13 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const states = [
-  { id: 1, name: 'Maharashtra', code: 'MH' },
-  { id: 2, name: 'Delhi', code: 'DL' },
-  { id: 3, name: 'Karnataka', code: 'KA' },
-  { id: 4, name: 'Tamil Nadu', code: 'TN' },
-  { id: 5, name: 'Uttar Pradesh', code: 'UP' }
-];
+const {states,historical} = require('../config/geographies');
 
 // GET all states
 router.get('/', (req, res) => {
@@ -15,8 +9,9 @@ router.get('/', (req, res) => {
 });
 
 // GET state details
+router.get('/history', (req,res)=>res.json({geographies:historical,note:'Administrative dates are not statistical coverage; check original geography for transition years.'}));
 router.get('/:stateId', (req, res) => {
-  const state = states.find(s => s.id === parseInt(req.params.stateId));
+  const state = states.find(s => String(s.id) === req.params.stateId || s.code === req.params.stateId.toUpperCase());
   if (!state) {
     return res.status(404).json({ error: 'State not found' });
   }
