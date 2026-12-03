@@ -29,6 +29,11 @@ test('desktop/mobile official overview, research export and offline shell',{time
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   await page.getByRole('heading',{name:'Official overview',exact:true}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('.intel-brand img')?.naturalWidth>0);
+  const assets=await page.evaluate(async()=>{
+    return Promise.all(['/app-icon-192.png','/app-icon-512.png','/apple-touch-icon.png','/social-preview.png'].map(async path=>{const img=new Image();img.src=path;await img.decode();return [img.naturalWidth,img.naturalHeight]}))
+  });
+  assert.deepEqual(assets,[[192,192],[512,512],[180,180],[1200,630]]);
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Skip to content');
   await page.keyboard.press('Enter');
@@ -77,11 +82,14 @@ test('desktop/mobile official overview, research export and offline shell',{time
    return keys;
   });
   assert.ok(cached.some(u=>u.endsWith('/index.html')));
+  assert.ok(cached.some(u=>u.endsWith('/brand-logo.svg')));
+  assert.ok(cached.some(u=>u.endsWith('/app-icon-512.png')));
   assert.ok(cached.every(u=>new URL(u).origin===origin&&!new URL(u).pathname.startsWith('/api/')));
   await context.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded'});
   await page.getByText('35,44,608',{exact:true}).first().waitFor();
   await page.getByText('Offline: showing bundled references or saved responses. Live API and AI are unavailable.',{exact:true}).waitFor();
+  await page.waitForFunction(()=>document.querySelector('.intel-brand img')?.naturalWidth>0);
   await context.setOffline(false);
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Menu',exact:true}).click();

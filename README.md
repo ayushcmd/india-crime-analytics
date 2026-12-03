@@ -1,5 +1,7 @@
 # India Crime Intelligence
 
+<img src="frontend/public/brand-logo.svg" alt="India Crime Intelligence" width="380" />
+
 A source-backed reference dashboard and separate experimental platform for exploring recorded crime data in India. React 19/Vite 8 frontend with Recharts 3, Express 5/MongoDB API, Python staging validation and optional Groq research assistant.
 
 **Data status:** The general dashboard database and bundled historical snapshot are not independently reconciled with NCRB tables. Synthetic demo data is separate and must never be used as official statistics. The default overview uses separate published government reference tables. Their reconciliation does not authenticate the legacy database.

@@ -2,8 +2,8 @@
 /* v3 application shell */
 .intel-shell { min-height:100vh; display:grid; grid-template-columns:230px minmax(0,1fr); color:var(--text-primary); }
 .intel-sidebar { position:sticky; top:0; height:100dvh; overflow:auto; background:var(--bg-card); border-right:1px solid var(--border); padding:22px 14px; display:flex; flex-direction:column; gap:20px; }
-.intel-brand { display:flex; align-items:center; gap:12px; font-weight:750; font-size:17px; line-height:1.25; }
-.intel-brand-mark { display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:10px; color:white; background:#b45309; }
+.intel-brand { display:flex; align-items:center; background:#fff; border-radius:8px; padding:3px; }
+.intel-brand img { display:block; width:100%; height:auto; max-width:250px; }
 .intel-nav { display:grid; gap:5px; }
 .intel-nav button, .intel-button { background:var(--bg-surface); color:var(--text-primary); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font:inherit; font-size:14px; text-align:left; cursor:pointer; }
 .intel-nav button { display:flex; gap:10px; align-items:center; }
@@ -65,3 +65,8 @@
 @media(forced-colors:active) {
  .intel-nav button[aria-current="page"] { outline:2px solid Highlight; }
 }
+
+.intel-loading { display:flex; align-items:center; gap:12px; color:var(--text-secondary); min-height:64px; }
+.intel-loading img,.intel-footer img { flex:none; border-radius:5px; }
+.intel-footer { display:flex; align-items:center; gap:8px; }
+@media(max-width:900px){.intel-brand{align-self:flex-start;max-width:230px}}

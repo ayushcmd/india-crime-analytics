@@ -21,3 +21,7 @@ test('static HTML escapes content and contains no executable scripts',()=>{
  assert.match(html,/Content-Security-Policy/);assert.match(html,/101,928|1,01,928/)
  assert.match(html,/@media print/)
 })
+
+test('downloaded HTML includes the offline-safe approved brand without remote assets',()=>{
+ const html=renderReportHtml(buildCyberReport({year:2024}));assert.match(html,/<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);assert.match(html,/India Crime Intelligence/);assert.ok(!html.includes('<img src="http'));assert.ok(!html.includes('<script>'));
+})
