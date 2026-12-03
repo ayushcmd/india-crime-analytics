@@ -1,0 +1,3 @@
+# Geography source requirements
+
+Acquire licensed authoritative Survey of India administrative boundaries from https://onlinemaps.surveyofindia.gov.in/ and convert to simplified WGS84 GeoJSON using an approved GIS workflow. Record source URL, licence, version and boundary vintage. Each feature needs a stable id and exact dataset name; districts also require parent state. Local file rendering supports polygons/multipolygons and holes. No geometry is distributed here. The renderer checks structural validity, not topology, authenticity or licensing. State counts are withheld if boundary vintage differs; district geometry is never assigned state counts. Official files, canonical ID joins, topology verification and independently sourced district counts remain #24.
