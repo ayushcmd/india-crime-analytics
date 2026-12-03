@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { RadarChart, Radar, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell } from 'recharts'
 
 const CATEGORIES = ['Theft','Assault','Homicide','Rape','Kidnapping','Robbery','Cybercrime','Human Trafficking']
@@ -24,6 +24,7 @@ export default function StateComparator({ crimes }) {
   const [stateA, setStateA] = useState('')
   const [stateB, setStateB] = useState('')
 
+  useEffect(()=>{if(!states.includes(stateA))setStateA('');if(!states.includes(stateB))setStateB('')},[states,stateA,stateB])
   const getStateData = (stateName) => {
     if (!stateName) return {}
     const rows = crimes.filter(c => c.state === stateName)
@@ -38,8 +39,8 @@ export default function StateComparator({ crimes }) {
   const barData = CATEGORIES.map(cat => ({
     cat: cat.length > 8 ? cat.slice(0,8)+'…' : cat,
     fullCat: cat,
-    [stateA || 'State A']: dataA[cat] || 0,
-    [stateB || 'State B']: dataB[cat] || 0,
+    [stateA || 'State A']: dataA[cat] ?? null,
+    [stateB || 'State B']: dataB[cat] ?? null,
   }))
 
   const totalA = Object.values(dataA).reduce((a,b)=>a+b,0)
@@ -89,7 +90,7 @@ export default function StateComparator({ crimes }) {
         </div>
       </div>
 
-      {stateA && stateB ? (
+      {states.includes(stateA) && states.includes(stateB) ? (
         <>
           {/* Winner banner */}
           <div style={{
@@ -98,10 +99,10 @@ export default function StateComparator({ crimes }) {
             borderRadius:'var(--radius-sm)', padding:'10px 16px', marginBottom:20, textAlign:'center'
           }}>
             <p style={{ color:'var(--text-muted)', fontFamily:'var(--font-mono)', fontSize:10, letterSpacing:1 }}>
-              SAFER STATE: <span style={{ color: totalA < totalB ? 'var(--accent)' : 'var(--cyan)', fontFamily:'var(--font-display)', fontSize:16, letterSpacing:2 }}>
-                {totalA < totalB ? stateA : stateB}
+              LOWER SELECTED RECORD SUM (not a safety measure): <span style={{ color: totalA < totalB ? 'var(--accent)' : 'var(--cyan)', fontFamily:'var(--font-display)', fontSize:16, letterSpacing:2 }}>
+                {totalA===totalB?'Equal':totalA < totalB ? stateA : stateB}
               </span>
-              <span style={{ marginLeft:12 }}>({Math.abs(((totalA-totalB)/Math.max(totalA,totalB))*100).toFixed(1)}% fewer crimes)</span>
+              <span style={{ marginLeft:12 }}>({Math.max(totalA,totalB)===0?'0.0':Math.abs(((totalA-totalB)/Math.max(totalA,totalB))*100).toFixed(1)}% difference)</span>
             </p>
           </div>
 

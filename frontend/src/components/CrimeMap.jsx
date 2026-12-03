@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 
 function getRiskColor(pct) {
-  if (pct >= 80) return { bar: '#ef4444', label: 'CRITICAL', text: '#fca5a5' }
-  if (pct >= 60) return { bar: '#f97316', label: 'HIGH',     text: '#fdba74' }
-  if (pct >= 40) return { bar: '#fbbf24', label: 'MEDIUM',   text: '#fde68a' }
-  if (pct >= 20) return { bar: '#06b6d4', label: 'LOW',      text: '#a5f3fc' }
-  return              { bar: '#10b981', label: 'MINIMAL',  text: '#6ee7b7' }
+  if (pct >= 80) return { bar: '#ef4444', label: 'TOP VOLUME', text: '#fca5a5' }
+  if (pct >= 60) return { bar: '#f97316', label: 'HIGH VOLUME',     text: '#fdba74' }
+  if (pct >= 40) return { bar: '#fbbf24', label: 'MID VOLUME',   text: '#fde68a' }
+  if (pct >= 20) return { bar: '#06b6d4', label: 'LOW VOLUME',      text: '#a5f3fc' }
+  return              { bar: '#10b981', label: 'LOWER VOLUME',  text: '#6ee7b7' }
 }
 
 export default function CrimeMap({ data }) {

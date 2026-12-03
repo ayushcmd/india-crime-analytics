@@ -18,7 +18,13 @@ function useResource(resource, params, fallback, enabled, retry) {
     setResponse(previous => ({ key, entry: previous?.key === key ? previous.entry : initial, status: 'refreshing' }))
     const path = resource === 'crimes' ? '/api/crimes' : `/api/analytics/${resource}`
     const request=resource==='crimes'
-      ? collectCrimePages(async(page,limit)=>(await axios.get(`${API_URL}${path}`,{params:{...params,page,limit},signal:controller.signal,timeout:65000})).data)
+      ? collectCrimePages(async(page,limit)=>{
+        try{return (await axios.get(`${API_URL}${path}`,{params:{...params,page,limit},signal:controller.signal,timeout:65000})).data}
+        catch(error){
+          if(page===1&&error?.response?.status===400&&error.response.data?.error==='Unsupported query parameter')return (await axios.get(`${API_URL}${path}`,{params,signal:controller.signal,timeout:65000})).data
+          throw error
+        }
+      })
       : axios.get(`${API_URL}${path}`,{params,signal:controller.signal,timeout:65000}).then(result=>result.data)
     request.then(data=>{
         if (!validators[resource](data)) throw new Error('Unexpected API response')
@@ -50,11 +56,12 @@ export default function useDashboardData(filters, activeNav) {
   const state = filters.state === 'all' ? undefined : filters.state
   const category = filters.category === 'all' ? undefined : filters.category
   const needsCrimes = ['calendar', 'comparator', 'categories', 'records'].includes(activeNav)
-  const dashboard = useResource('dashboard', { year, state }, fallback.dashboard, true, retry)
-  const comparison = useResource('comparison', { year, category }, fallback.comparison, true, retry)
+  const dashboard = useResource('dashboard', { year, state, category }, fallback.dashboard, true, retry)
+  const comparison = useResource('comparison', { year, state, category }, fallback.comparison, true, retry)
   const trends = useResource('trends', { state, category }, fallback.trends, true, retry)
   const crimes = useResource('crimes', { year, state, category }, fallback.crimes, needsCrimes, retry)
-  const visible = activeNav === 'home' || activeNav === 'overview' ? [dashboard, comparison]
+  const visible = activeNav === 'home' ? [dashboard, comparison]
+    : activeNav === 'overview' ? [dashboard, comparison, trends]
     : activeNav === 'trends' ? [trends] : needsCrimes ? [crimes] : [comparison]
   return {
     dash: dashboard.data, comparison: comparison.data, trends: trends.data,

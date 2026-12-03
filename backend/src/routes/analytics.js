@@ -3,17 +3,20 @@ const router = express.Router();
 const Crime = require('../models/Crime');
 const { validateCrimeFilters } = require('../middleware/publicApi');
 router.use(validateCrimeFilters);
+const {comparisonPipeline}=require('../config/comparisonRate');
 
 // GET dashboard statistics
 router.get('/dashboard', async (req, res) => {
   try {
-    const { year, state } = req.query;
+    const { year, state, category } = req.query;
     let filter = {};
     
     if (year) filter.year = parseInt(year);
     if (state && state !== 'all') filter.state = state;
     
-    // Total crimes
+    if (category && category !== 'all') filter.category = category;
+
+    // Sum of selected records, not necessarily distinct incidents.
     const totalCrimes = await Crime.aggregate([
       { $match: filter },
       { $group: { _id: null, total: { $sum: '$count' } } }
@@ -72,21 +75,14 @@ router.get('/trends', async (req, res) => {
 // GET state-wise comparison
 router.get('/comparison', async (req, res) => {
   try {
-    const { year, category } = req.query;
+    const { year, state, category } = req.query;
     let filter = {};
     
     if (year) filter.year = parseInt(year);
     if (category && category !== 'all') filter.category = category;
     
-    const comparison = await Crime.aggregate([
-      { $match: filter },
-      { $group: {
-        _id: '$state',
-        total: { $sum: '$count' },
-        avgRate: { $avg: '$crimeRate' }
-      }},
-      { $sort: { total: -1 } }
-    ]);
+    if (state && state !== 'all') filter.state = state;
+    const comparison = await Crime.aggregate(comparisonPipeline(filter)).option({maxTimeMS:5000});
     
     res.json(comparison);
   } catch (err) {

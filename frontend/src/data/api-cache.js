@@ -1,4 +1,4 @@
-export const CACHE_KEY = 'crime-analytics:responses:v1'
+export const CACHE_KEY = 'crime-analytics:responses:v2'
 
 export function readCache(key, validate, minimumDate = '') {
   try {
@@ -27,5 +27,5 @@ export const validators = {
   dashboard: data => data && Number.isFinite(data.totalCrimes) && typeof data.topCategory === 'string' && typeof data.topState === 'string',
   crimes: data => Array.isArray(data) && data.every(record),
   trends: data => Array.isArray(data) && data.every(row => row?._id && Number.isFinite(row._id.year) && typeof row._id.category === 'string' && Number.isFinite(row.total)),
-  comparison: data => Array.isArray(data) && data.every(row => typeof row?._id === 'string' && Number.isFinite(row.total) && Number.isFinite(row.avgRate)),
+  comparison: data => Array.isArray(data) && data.every(row => typeof row?._id === 'string' && Number.isFinite(row.total) && (row.avgRate === null || (Number.isFinite(row.avgRate) && row.avgRate >= 0)) && row.rateMethod === 'single-record-population-v1'),
 }
