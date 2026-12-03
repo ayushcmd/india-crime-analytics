@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "status": "reviewed-bundled-transcriptions-not-original-archives",
+  "sources": [
+    {
+      "file": "official-ipc-bns.json",
+      "gitBlobSha1": "dabf1cf0ed97a14cf98d7142ad376c19ed59f442",
+      "version": "mha-ls332-2026-07-21",
+      "years": [
+        2022,
+        2023,
+        2024
+      ],
+      "measures": {
+        "counts": [
+          3561379,
+          3763102,
+          3544608
+        ]
+      }
+    },
+    {
+      "file": "official-ipc-sll.json",
+      "gitBlobSha1": "1e39e535441df2b057ce52625ee12107d1980afb",
+      "version": "mha-rs407-2025-12-03",
+      "years": [
+        2021,
+        2022,
+        2023
+      ],
+      "measures": {
+        "ipc": [
+          3663360,
+          3561379,
+          3763102
+        ],
+        "sll": [
+          2432950,
+          2263567,
+          2478467
+        ],
+        "combined": [
+          6096310,
+          5824946,
+          6241569
+        ]
+      }
+    },
+    {
+      "file": "official-cybercrime.json",
+      "gitBlobSha1": "664e352b9f7749e275a6da2c5ab25bf8d87b9136",
+      "version": "mha-pib-2287039-2026-07-21",
+      "years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "measures": {
+        "counts": [
+          50035,
+          52974,
+          65893,
+          86420,
+          101928
+        ]
+      }
+    }
+  ]
+}

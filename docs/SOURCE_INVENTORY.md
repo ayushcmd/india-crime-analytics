@@ -51,3 +51,6 @@ These bundled sources are separate from the legacy database. Source reconciliati
 - Dataset: `frontend/src/data/ipc-bns-reference.json`
 
 No authoritative boundary archive, complete official population denominator set, or comprehensive district/category dataset has been bundled. See [methodology](METHODOLOGY.md) and [migration gates](PRODUCTION_DATA_MIGRATION.md).
+
+## Reproducible bundled inventory
+Run `python data-processing/reference_inventory.py reference-inventory.json` from the repository root. The lock pins the exact Git blobs of the three count references; CI reconciles all five source/measure versions, produces SHA-256 for bundled bytes, source publication dates and deterministic normalized records, and publishes the JSON artifact. To revise a reference, review original source and transcription, update the lock explicitly and obtain PR review. The artifact is not a production import; `productionImportedAt` remains null and original archive verification is false. Automated original-source acquisition and reviewed production import are still pending.

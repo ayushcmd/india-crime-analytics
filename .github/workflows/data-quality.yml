@@ -17,4 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest test_validate_dataset.py
+      - run: python -m unittest test_validate_dataset.py test_reference_inventory.py
+      - run: python reference_inventory.py "$RUNNER_TEMP/reference-inventory.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-inventory
+          path: ${{ runner.temp }}/reference-inventory.json
+          retention-days: 14
