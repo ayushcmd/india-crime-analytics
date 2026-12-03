@@ -11,12 +11,13 @@ function pagination(query){
  return {page,limit,offset};
 }
 const sort={year:-1,state:1,category:1,_id:1};
+const publicProjection={_id:1,state:1,stateCode:1,year:1,category:1,count:1,population:1,crimeRate:1,dataKind:1,datasetVersion:1,createdAt:1};
 async function queryPage(Model,filter,query){
  const {page,limit,offset}=pagination(query);
  const [total,data]=await Promise.all([
   Model.countDocuments(filter).maxTimeMS(10000),
-  Model.find(filter).sort(sort).skip(offset).limit(limit).lean().maxTimeMS(10000)
+  Model.find(filter,publicProjection).sort(sort).skip(offset).limit(limit).lean().maxTimeMS(10000)
  ]);
  return {success:true,count:data.length,total,page,limit,hasMore:offset+data.length<total,data};
 }
-module.exports={pagination,queryPage,MAX_LIMIT,sort};
+module.exports={pagination,queryPage,MAX_LIMIT,sort,publicProjection};

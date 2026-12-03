@@ -34,4 +34,12 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: node --test tests/reference-staging.test.js tests/reference-staging.integration.test.js tests/rate-db.integration.test.js
+      - run: node --test tests/reference-staging.test.js tests/reference-staging.integration.test.js tests/rate-db.integration.test.js tests/query-benchmark.integration.test.js
+      - name: Upload query benchmark
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: query-benchmark
+          path: ${{ runner.temp }}/query-benchmark.json
+          if-no-files-found: ignore
+          retention-days: 14
